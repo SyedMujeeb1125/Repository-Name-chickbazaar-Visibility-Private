@@ -34,7 +34,7 @@ export default async function AdminRetailersPage() {
     <AdminDirectoryClient
       eyebrow="Ecosystem Network"
       title="Retailers"
-      subtitle="Search, filter, and approve live chicken retailers — no credit clutter."
+      subtitle="Search, filter, and approve live chicken retailers."
       rows={rows}
       actionable
       metaColumnLabel="GSTIN"
