@@ -7,34 +7,36 @@ type Props = {
 
 /**
  * ChickBazaar Brand Logo featuring our custom geometric rooster emblem
- * paired with crisp live wordmark typography.
+ * paired tightly with crisp live wordmark typography.
  */
 export function BrandLogo({ variant = "dark", compact = false }: Props) {
   const chickColor = variant === "light" ? "text-white" : "text-navy";
   const subColor = variant === "light" ? "text-white/65" : "text-slate-500";
 
   return (
-    <span className="inline-flex items-center gap-2.5 select-none">
+    <span className="inline-flex items-center gap-1.5 select-none">
       {variant === "light" ? (
-        <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm">
+        <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white shadow-sm">
           <Image
             src="/chickbazaar-emblem.jpg"
             alt="ChickBazaar emblem"
-            width={40}
-            height={40}
+            width={44}
+            height={44}
             priority
-            className="h-full w-full object-contain"
+            className="h-full w-full scale-125 object-contain"
           />
         </span>
       ) : (
-        <Image
-          src="/chickbazaar-emblem.jpg"
-          alt="ChickBazaar emblem"
-          width={42}
-          height={42}
-          priority
-          className="h-10 w-10 shrink-0 object-contain mix-blend-multiply"
-        />
+        <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden">
+          <Image
+            src="/chickbazaar-emblem.jpg"
+            alt="ChickBazaar emblem"
+            width={48}
+            height={48}
+            priority
+            className="h-full w-full scale-125 object-contain mix-blend-multiply"
+          />
+        </span>
       )}
 
       <span className="flex flex-col leading-none">
