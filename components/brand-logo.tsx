@@ -32,12 +32,14 @@ export function BrandLogo({ variant = "dark", compact = false }: Props) {
         />
       </span>
 
-      <span className="flex flex-col leading-none">
-        <span className={`text-[21px] font-black tracking-[-0.03em] ${chickColor}`}>
+      <span className="flex flex-col items-center leading-none">
+        <span className={`text-[25px] font-black tracking-[-0.01em] ${chickColor}`}>
           Chick<span className="text-orange">Bazaar</span>
         </span>
         {!compact && (
-          <span className={`mt-0.5 text-[7.5px] font-bold uppercase tracking-[0.14em] ${subColor}`}>
+          <span
+            className={`mt-1 w-full text-center text-[7px] font-bold uppercase tracking-[0.12em] whitespace-nowrap ${subColor}`}
+          >
             India&apos;s B2B Poultry Marketplace
           </span>
         )}
