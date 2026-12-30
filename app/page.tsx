@@ -105,7 +105,7 @@ export default async function Home() {
               Direct Farm-to-Shop Live Chicken Supply.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-white/80">
-              India&apos;s B2B live chicken trading platform — connecting farms,
+              India&apos;s B2B poultry marketplace — connecting farms,
               vehicle-backed distributors, wholesalers, and retail shops strictly in
               kilograms. Currently live in Bengaluru, expanding across India.
             </p>

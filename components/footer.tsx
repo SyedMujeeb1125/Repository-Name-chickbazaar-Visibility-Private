@@ -36,7 +36,7 @@ export function Footer() {
               <BrandLogo variant="light" />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-6 text-white/70">
-              India&apos;s B2B live chicken marketplace connecting poultry farms,
+              India&apos;s B2B poultry marketplace connecting poultry farms,
               partner distributors, wholesalers, and retail shops through daily
               kilogram-based trading.
             </p>
