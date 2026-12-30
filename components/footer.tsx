@@ -27,9 +27,9 @@ export function Footer() {
         <div>
           <p className="text-xl font-extrabold tracking-tight">ChickBazaar</p>
           <p className="mt-3 max-w-sm text-sm leading-6 text-white/70">
-            Bengaluru&apos;s B2B live chicken marketplace connecting poultry farms,
+            India&apos;s B2B live chicken marketplace connecting poultry farms,
             partner distributors, wholesalers, and retail shops through daily
-            kilogram-based trading.
+            kilogram-based trading. Live in Bengaluru, expanding across India.
           </p>
         </div>
 

@@ -99,15 +99,15 @@ export default async function Home() {
         <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:px-8 lg:py-24">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-orange">
-              <MapPin size={13} /> Bengaluru · Live Chicken Marketplace
+              <MapPin size={13} /> India&apos;s B2B Poultry Marketplace · Live in Bengaluru
             </span>
             <h1 className="mt-6 text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">
               Direct Farm-to-Shop Live Chicken Supply.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-white/80">
-              A focused B2B trading platform for Bengaluru&apos;s poultry network —
-              connecting farms, vehicle-backed distributors, wholesalers, and retail
-              shops strictly in kilograms.
+              India&apos;s B2B live chicken trading platform — connecting farms,
+              vehicle-backed distributors, wholesalers, and retail shops strictly in
+              kilograms. Currently live in Bengaluru, expanding across India.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -139,41 +139,71 @@ export default async function Home() {
           <div className="rounded-2xl border border-white/15 bg-white/5 p-6 backdrop-blur sm:p-7">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange">
-                Today in Bengaluru
+                {summary.availableSupplyKg > 0 || summary.totalRetailerDemandKg > 0
+                  ? "Live Marketplace Activity"
+                  : "Operating Standards"}
               </p>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/70">
                 <Clock size={13} /> 5:00 AM Cutoff
               </span>
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-4">
-              <div className="rounded-xl bg-white/10 p-4">
-                <p className="text-xs text-white/70">Available Farm Supply</p>
-                <p className="mt-2 text-2xl font-extrabold">
-                  {summary.availableSupplyKg.toLocaleString("en-IN")} kg
-                </p>
+            {summary.availableSupplyKg > 0 || summary.totalRetailerDemandKg > 0 ? (
+              <div className="mt-6 grid grid-cols-2 gap-4">
+                <div className="rounded-xl bg-white/10 p-4">
+                  <p className="text-xs text-white/70">Available Farm Supply</p>
+                  <p className="mt-2 text-2xl font-extrabold">
+                    {summary.availableSupplyKg.toLocaleString("en-IN")} kg
+                  </p>
+                </div>
+                <div className="rounded-xl bg-white/10 p-4">
+                  <p className="text-xs text-white/70">Retailer Demand</p>
+                  <p className="mt-2 text-2xl font-extrabold">
+                    {summary.totalRetailerDemandKg.toLocaleString("en-IN")} kg
+                  </p>
+                </div>
+                <div className="rounded-xl bg-white/10 p-4">
+                  <p className="text-xs text-white/70">Wholesale Demand</p>
+                  <p className="mt-2 text-2xl font-extrabold">
+                    {summary.totalWholesalerDemandKg.toLocaleString("en-IN")} kg
+                  </p>
+                </div>
+                <div className="rounded-xl bg-white/10 p-4">
+                  <p className="text-xs text-white/70">Active Farm Posts</p>
+                  <p className="mt-2 text-2xl font-extrabold">{summary.activeFarmPosts}</p>
+                </div>
               </div>
-              <div className="rounded-xl bg-white/10 p-4">
-                <p className="text-xs text-white/70">Retailer Demand</p>
-                <p className="mt-2 text-2xl font-extrabold">
-                  {summary.totalRetailerDemandKg.toLocaleString("en-IN")} kg
-                </p>
+            ) : (
+              <div className="mt-6 space-y-3">
+                <div className="rounded-xl bg-white/10 p-4">
+                  <p className="text-sm font-bold text-white">Kilogram-Based Trading</p>
+                  <p className="mt-1 text-xs text-white/70">
+                    Every listing, load claim, and delivery is measured strictly in kg.
+                  </p>
+                </div>
+                <div className="rounded-xl bg-white/10 p-4">
+                  <p className="text-sm font-bold text-white">5:00 AM Daily Order Cutoff</p>
+                  <p className="mt-1 text-xs text-white/70">
+                    Requirements stay open from daily paper rate release until 5:00 AM IST.
+                  </p>
+                </div>
+                <div className="rounded-xl bg-white/10 p-4">
+                  <p className="text-sm font-bold text-white">Direct Farm-to-Shop Dispatch</p>
+                  <p className="mt-1 text-xs text-white/70">
+                    Verified partner vehicles lift from farms and deliver on chosen morning slots.
+                  </p>
+                </div>
               </div>
-              <div className="rounded-xl bg-white/10 p-4">
-                <p className="text-xs text-white/70">Wholesale Demand</p>
-                <p className="mt-2 text-2xl font-extrabold">
-                  {summary.totalWholesalerDemandKg.toLocaleString("en-IN")} kg
-                </p>
-              </div>
-              <div className="rounded-xl bg-white/10 p-4">
-                <p className="text-xs text-white/70">Active Farm Posts</p>
-                <p className="mt-2 text-2xl font-extrabold">{summary.activeFarmPosts}</p>
-              </div>
-            </div>
+            )}
 
-            <p className="mt-5 text-xs text-white/60">
-              Pricing is visible exclusively to verified partners inside their private portal.
-            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4 text-xs">
+              <span className="rounded-full bg-emerald-500/20 px-2.5 py-1 font-bold text-emerald-300">
+                ● Bengaluru Live
+              </span>
+              <span className="text-white/60">
+                Hyderabad · Pune · Chennai launching soon
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -225,7 +255,7 @@ export default async function Home() {
             Daily Operating Rhythm
           </p>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
-            Structured around how Bengaluru&apos;s poultry market actually moves.
+            Structured around how India&apos;s live poultry market actually moves.
           </h2>
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
