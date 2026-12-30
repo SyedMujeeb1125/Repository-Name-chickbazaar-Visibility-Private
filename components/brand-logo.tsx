@@ -14,9 +14,9 @@ export function BrandLogo({ variant = "dark", compact = false }: Props) {
   const subColor = variant === "light" ? "text-white/65" : "text-slate-500";
 
   return (
-    <span className="inline-flex items-center gap-1.5 select-none">
+    <span className="inline-flex items-center gap-0 select-none">
       {variant === "light" ? (
-        <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white shadow-sm">
+        <span className="mr-2 grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white shadow-sm">
           <Image
             src="/chickbazaar-emblem.jpg"
             alt="ChickBazaar emblem"
@@ -39,7 +39,7 @@ export function BrandLogo({ variant = "dark", compact = false }: Props) {
         </span>
       )}
 
-      <span className="flex flex-col leading-none">
+      <span className={`flex flex-col leading-none ${variant === "dark" ? "-ml-2" : ""}`}>
         <span className={`text-[21px] font-black tracking-[-0.03em] ${chickColor}`}>
           Chick<span className="text-orange">Bazaar</span>
         </span>
