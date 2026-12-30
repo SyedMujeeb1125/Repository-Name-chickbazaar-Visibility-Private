@@ -3,8 +3,8 @@ import {
   ArrowRight,
   Building2,
   CheckCircle2,
+  Clock,
   MapPin,
-  ShieldCheck,
   Store,
   Truck,
   Warehouse,
@@ -14,89 +14,83 @@ import { getMarketplaceSnapshot } from "@/lib/marketplace";
 
 export const dynamic = "force-dynamic";
 
-const dashboards = [
+const portals = [
   {
-    title: "Farm Owners CRM",
-    eyebrow: "Supply Side",
+    eyebrow: "Supply",
+    title: "Farm Owners",
     description:
-      "Separate login for farm owners. Publish today's available live chicken inventory in one click (e.g. 5,000 kg) and monitor vehicle pickups.",
+      "Publish ready live chicken weight in kilograms daily and get matched directly with partner buyers looking to lift from your location.",
     href: "/login/farm",
-    cta: "Farm Owner Login",
+    cta: "Farm Owner Portal",
     icon: Warehouse,
     accent: "bg-emerald-50 text-emerald-700",
   },
   {
-    title: "Distributors CRM",
-    eyebrow: "Pickup & Delivery",
+    eyebrow: "Logistics & Trade",
+    title: "Distributors",
     description:
-      "Separate login for distributors with vehicles. Browse farm stock by location, claim loads, view retailer requirements, and deliver.",
+      "View live farm availability across Bengaluru, book loads for your own vehicles, and deliver to retail shops by territory and time slot.",
     href: "/login/distributor",
-    cta: "Distributor Login",
+    cta: "Distributor Portal",
     icon: Truck,
     accent: "bg-orange/10 text-orange",
   },
   {
-    title: "Wholesalers CRM",
-    eyebrow: "Bulk Procurement",
+    eyebrow: "Bulk Buying",
+    title: "Wholesalers",
     description:
-      "Separate login for wholesalers. Post daily bulk requirements in 1 click, source directly from farms, and fulfill retail shop orders.",
+      "Post daily bulk kilogram requirements, secure farm-gate stock at your private partner rate, and coordinate retail fulfillment in one workspace.",
     href: "/login/wholesaler",
-    cta: "Wholesaler Login",
+    cta: "Wholesaler Portal",
     icon: Building2,
     accent: "bg-indigo-50 text-indigo-700",
   },
   {
-    title: "Retailers CRM",
-    eyebrow: "Demand Side",
+    eyebrow: "Retail Shops",
+    title: "Retailers",
     description:
-      "Separate login for chicken shops and retailers. Update your daily live chicken requirement in 1 click and track delivery status.",
+      "Submit your daily live chicken requirement in kilograms before 5:00 AM IST, select your preferred morning delivery slot, and track status.",
     href: "/login/retailer",
-    cta: "Retailer Login",
+    cta: "Retailer Portal",
     icon: Store,
     accent: "bg-blue-50 text-blue-700",
   },
-  {
-    title: "Admin Control Tower",
-    eyebrow: "Ecosystem Management",
-    description:
-      "Dedicated admin login to oversee all registered CRM accounts, total farm supply vs. demand, active vehicle loads, and deliveries.",
-    href: "/admin/login",
-    cta: "Admin Login",
-    icon: ShieldCheck,
-    accent: "bg-slate-100 text-navy",
-  },
 ];
 
-const flowSteps = [
+const dailyCycle = [
   {
     step: "01",
-    title: "Farm Owner Posts 5,000 kg",
+    time: "Paper Rate Release",
+    title: "Daily Market Opens",
     detail:
-      "A farm owner opens the Farm Dashboard and updates daily available stock with one click — showing weight, location, and optional indicative rate.",
+      "Private daily rates unlock inside registered partner portals based on the day's benchmark paper rate.",
   },
   {
     step: "02",
-    title: "Retailers Update Daily Demand",
+    time: "Until 5:00 AM IST",
+    title: "Demand & Supply Posted",
     detail:
-      "Chicken shops and retailers update their daily live chicken (kg) requirement in one click. Every open requirement is listed cleanly inside the portal.",
+      "Farm owners post available stock in kilograms while retailers and wholesalers submit their daily requirements.",
   },
   {
     step: "03",
-    title: "Distributors Claim & Pick Up",
+    time: "5:00 AM Cutoff",
+    title: "Loads Claimed by Territory",
     detail:
-      "Wholesalers and distributors with vehicles see exact farm availability by location, match their own requirement plus retailer orders, and load up.",
+      "Distributors and wholesalers book farm loads for their vehicles and match open retail orders in their service zone.",
   },
   {
     step: "04",
-    title: "Deliver & Complete the Loop",
+    time: "Morning Slots",
+    title: "Scheduled Delivery",
     detail:
-      "Distributors deliver directly to the listed retailers and mark loads delivered — while ChickBazaar Admin oversees the entire ecosystem.",
+      "Stock is lifted from farms and delivered to retail shops within each shop's chosen morning window.",
   },
 ];
 
 export default async function Home() {
   const snapshot = await getMarketplaceSnapshot();
-  const { summary, schemaReady } = snapshot;
+  const { summary } = snapshot;
 
   return (
     <>
@@ -105,111 +99,104 @@ export default async function Home() {
         <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:px-8 lg:py-24">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-orange">
-              Live Chicken Ecosystem Marketplace
+              <MapPin size={13} /> Bengaluru · Live Chicken Marketplace
             </span>
-            <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              One-Click Supply, Demand &amp; Live Chicken Delivery.
+            <h1 className="mt-6 text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">
+              Direct Farm-to-Shop Live Chicken Supply.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-white/80">
-              ChickBazaar connects <strong className="text-white">farm owners</strong>,{" "}
-              <strong className="text-white">distributors &amp; wholesalers with vehicles</strong>, and{" "}
-              <strong className="text-white">retailers</strong> in a single automated,{" "}
-              <strong className="text-white">kg-only</strong> live chicken ecosystem.
-              Daily rates are private inside registered CRM portals only.
+              A focused B2B trading platform for Bengaluru&apos;s poultry network —
+              connecting farms, vehicle-backed distributors, wholesalers, and retail
+              shops strictly in kilograms.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href="/farm"
-                className="inline-flex items-center gap-2 rounded-md bg-orange px-5 py-3 text-sm font-bold text-white transition hover:bg-orange/90"
+                href="/register"
+                className="inline-flex items-center gap-2 rounded-lg bg-orange px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-orange/90"
               >
-                Post Farm Inventory <ArrowRight size={16} />
+                Create Business Account <ArrowRight size={16} />
               </Link>
               <Link
-                href="/distributor"
-                className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-bold text-navy transition hover:bg-slate-100"
+                href="/login"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
               >
-                Browse Farm Stock
+                Partner Login
               </Link>
-              <Link
-                href="/retailer"
-                className="inline-flex items-center gap-2 rounded-md border border-white/25 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
-              >
-                Post Retailer Demand
-              </Link>
+            </div>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-white/70">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 size={14} className="text-emerald-400" /> Kilogram-based live trading
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 size={14} className="text-emerald-400" /> Private partner pricing
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 size={14} className="text-emerald-400" /> Territory-based delivery slots
+              </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/15 bg-white/5 p-6 backdrop-blur sm:p-7">
+          <div className="rounded-2xl border border-white/15 bg-white/5 p-6 backdrop-blur sm:p-7">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange">
-                Live Marketplace Snapshot
+                Today in Bengaluru
               </p>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/70">
-                <MapPin size={14} /> Active Ecosystem
+                <Clock size={13} /> 5:00 AM Cutoff
               </span>
             </div>
 
-            {schemaReady ? (
-              <div className="mt-6 grid grid-cols-2 gap-4">
-                <div className="rounded-lg bg-white/10 p-4">
-                  <p className="text-xs text-white/70">Available Farm Stock</p>
-                  <p className="mt-2 text-2xl font-extrabold">
-                    {summary.availableSupplyKg.toLocaleString("en-IN")} kg
-                  </p>
-                </div>
-                <div className="rounded-lg bg-white/10 p-4">
-                  <p className="text-xs text-white/70">Retailer Demand</p>
-                  <p className="mt-2 text-2xl font-extrabold">
-                    {summary.totalRetailerDemandKg.toLocaleString("en-IN")} kg
-                  </p>
-                </div>
-                <div className="rounded-lg bg-white/10 p-4">
-                  <p className="text-xs text-white/70">Wholesaler Demand</p>
-                  <p className="mt-2 text-2xl font-extrabold">
-                    {summary.totalWholesalerDemandKg.toLocaleString("en-IN")} kg
-                  </p>
-                </div>
-                <div className="rounded-lg bg-white/10 p-4">
-                  <p className="text-xs text-white/70">Active Farm Posts</p>
-                  <p className="mt-2 text-2xl font-extrabold">{summary.activeFarmPosts}</p>
-                </div>
-              </div>
-            ) : (
-              <div className="mt-6 rounded-lg border border-white/15 bg-white/10 p-5">
-                <p className="font-bold text-white">Marketplace Ready for Live Activation</p>
-                <p className="mt-2 text-sm leading-6 text-white/75">
-                  Apply migration <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">202612300002_live_chicken_marketplace.sql</code> in Supabase to enable live 1-click farm supply and retailer demand sync.
+            <div className="mt-6 grid grid-cols-2 gap-4">
+              <div className="rounded-xl bg-white/10 p-4">
+                <p className="text-xs text-white/70">Available Farm Supply</p>
+                <p className="mt-2 text-2xl font-extrabold">
+                  {summary.availableSupplyKg.toLocaleString("en-IN")} kg
                 </p>
               </div>
-            )}
-
-            <div className="mt-6 flex items-center gap-2 text-xs text-white/70">
-              <CheckCircle2 size={15} className="text-emerald-400" />
-              No fake numbers — live totals update directly from real submissions.
+              <div className="rounded-xl bg-white/10 p-4">
+                <p className="text-xs text-white/70">Retailer Demand</p>
+                <p className="mt-2 text-2xl font-extrabold">
+                  {summary.totalRetailerDemandKg.toLocaleString("en-IN")} kg
+                </p>
+              </div>
+              <div className="rounded-xl bg-white/10 p-4">
+                <p className="text-xs text-white/70">Wholesale Demand</p>
+                <p className="mt-2 text-2xl font-extrabold">
+                  {summary.totalWholesalerDemandKg.toLocaleString("en-IN")} kg
+                </p>
+              </div>
+              <div className="rounded-xl bg-white/10 p-4">
+                <p className="text-xs text-white/70">Active Farm Posts</p>
+                <p className="mt-2 text-2xl font-extrabold">{summary.activeFarmPosts}</p>
+              </div>
             </div>
+
+            <p className="mt-5 text-xs text-white/60">
+              Pricing is visible exclusively to verified partners inside their private portal.
+            </p>
           </div>
         </div>
       </section>
 
       <Section className="bg-slate-50">
-        <div className="max-w-3xl">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange">
-            Four Connected Dashboards
+        <div className="max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange">
+            Four Partner Portals
           </p>
-          <h2 className="mt-3 text-3xl font-extrabold text-navy sm:text-4xl">
-            Every participant gets a focused, 1-click portal.
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
+            Purpose-built workspaces for every role in the trade.
           </h2>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {dashboards.map(({ title, eyebrow, description, href, cta, icon: Icon, accent }) => (
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          {portals.map(({ eyebrow, title, description, href, cta, icon: Icon, accent }) => (
             <div
               key={title}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-soft"
+              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:border-slate-300 hover:shadow-soft"
             >
               <div>
                 <div className="flex items-center gap-3">
-                  <span className={`grid h-11 w-11 place-items-center rounded-lg ${accent}`}>
+                  <span className={`grid h-11 w-11 place-items-center rounded-xl ${accent}`}>
                     <Icon size={22} />
                   </span>
                   <span className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
@@ -233,24 +220,29 @@ export default async function Home() {
       </Section>
 
       <Section>
-        <div className="max-w-3xl">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange">
-            How The Ecosystem Works
+        <div className="max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange">
+            Daily Operating Rhythm
           </p>
-          <h2 className="mt-3 text-3xl font-extrabold text-navy sm:text-4xl">
-            From farm gate to retail shop in one connected loop.
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
+            Structured around how Bengaluru&apos;s poultry market actually moves.
           </h2>
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {flowSteps.map((item) => (
+          {dailyCycle.map((item) => (
             <div
               key={item.step}
-              className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
             >
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-navy text-xs font-extrabold text-white">
-                {item.step}
-              </span>
-              <h3 className="mt-4 text-lg font-extrabold text-navy">{item.title}</h3>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-navy text-xs font-extrabold text-white">
+                  {item.step}
+                </span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-orange">
+                  {item.time}
+                </span>
+              </div>
+              <h3 className="mt-5 text-lg font-extrabold text-navy">{item.title}</h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">{item.detail}</p>
             </div>
           ))}
@@ -258,27 +250,27 @@ export default async function Home() {
       </Section>
 
       <Section className="bg-slate-50">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-xl bg-navy p-8 text-white sm:p-10 lg:flex-row lg:items-center">
-          <div>
-            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange">
-              <Building2 size={15} /> Built for Scale
+        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-navy p-8 text-white sm:p-12 lg:flex-row lg:items-center">
+          <div className="max-w-xl">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange">
+              Get Onboarded
             </p>
-            <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">
-              Manage your daily poultry business without endless phone calls.
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
+              Run your daily live chicken supply from one reliable platform.
             </h2>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link
               href="/register"
-              className="rounded-md bg-orange px-5 py-3 text-sm font-bold text-white transition hover:bg-orange/90"
+              className="rounded-lg bg-orange px-6 py-3 text-sm font-bold text-white transition hover:bg-orange/90"
             >
               Register Business
             </Link>
             <Link
               href="/how-it-works"
-              className="rounded-md border border-white/25 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+              className="rounded-lg border border-white/25 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
             >
-              Learn More
+              How It Works
             </Link>
           </div>
         </div>
