@@ -4,9 +4,10 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import { BrandLogo } from "@/components/brand-logo";
 
 const publicNavItems = [
+  { href: "/", label: "Home" },
   { href: "/how-it-works", label: "How It Works" },
   { href: "/for-farmers", label: "For Farms" },
   { href: "/for-distributors", label: "For Distributors" },
@@ -48,14 +49,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" aria-label="ChickBazaar home" className="flex shrink-0 items-center">
-          <Image
-            src="/logo.png"
-            alt="ChickBazaar"
-            width={420}
-            height={95}
-            priority
-            className="h-10 w-auto sm:h-11"
-          />
+          <BrandLogo variant="dark" />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">

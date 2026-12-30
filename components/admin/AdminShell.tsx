@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { BrandLogo } from "@/components/brand-logo";
 
 type NavGroup = {
   heading: string;
@@ -68,15 +68,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <Link
             href="/admin"
             onClick={() => setMobileOpen(false)}
-            className="mb-4 flex items-center gap-2 rounded-lg bg-white px-3 py-2"
+            className="mb-5 flex items-center"
           >
-            <Image
-              src="/logo.png"
-              alt="ChickBazaar"
-              width={180}
-              height={40}
-              className="h-7 w-auto"
-            />
+            <BrandLogo variant="light" compact />
           </Link>
 
           <div className="mb-5 rounded-lg bg-white/10 px-3 py-2.5">

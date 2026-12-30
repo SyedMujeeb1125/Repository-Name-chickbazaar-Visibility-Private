@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { LogOut, MapPin, Truck } from "lucide-react";
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/brand-logo";
 import { ROLE_META, type CrmSessionPayload } from "@/lib/crm-roles";
 
 type NavItem = {
@@ -32,14 +32,8 @@ export function CrmShell({ session, navItems, children }: Props) {
     <div className="flex min-h-screen w-full flex-col bg-slate-50 lg:flex-row">
       <aside className="flex w-full shrink-0 flex-col justify-between bg-navy text-white lg:sticky lg:top-0 lg:h-screen lg:w-64">
         <div className="p-5">
-          <Link href="/" className="mb-6 flex items-center gap-2 rounded-lg bg-white px-3 py-2">
-            <Image
-              src="/logo.png"
-              alt="ChickBazaar"
-              width={180}
-              height={40}
-              className="h-8 w-auto"
-            />
+          <Link href="/" className="mb-6 flex items-center">
+            <BrandLogo variant="light" compact />
           </Link>
 
           <div className="border-b border-white/15 pb-5">
