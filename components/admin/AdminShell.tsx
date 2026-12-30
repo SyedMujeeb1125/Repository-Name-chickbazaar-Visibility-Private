@@ -15,41 +15,17 @@ const NAV_GROUPS: NavGroup[] = [
   {
     heading: "Control Tower",
     items: [
-      { label: "Executive Overview", href: "/admin" },
+      { label: "Overview", href: "/admin" },
       { label: "Live Marketplace", href: "/admin/marketplace" },
-      { label: "Ecosystem Hub", href: "/admin/ecosystem" },
+      { label: "Daily Paper Rate", href: "/admin/rates" },
     ],
   },
   {
-    heading: "Supply & Demand",
+    heading: "Ecosystem Network",
     items: [
-      { label: "Daily Rate", href: "/admin/rates" },
-      { label: "Orders", href: "/admin/orders" },
       { label: "Farm Partners", href: "/admin/farms" },
-      { label: "Inventory", href: "/admin/inventory" },
-      { label: "Planning", href: "/admin/planning" },
-      { label: "Allocation", href: "/admin/allocation" },
-      { label: "Demand vs Supply", href: "/admin/demand-supply" },
-    ],
-  },
-  {
-    heading: "Network & Fleet",
-    items: [
       { label: "Retailers", href: "/admin/retailers" },
-      { label: "Zones", href: "/admin/zones" },
-      { label: "Vehicles", href: "/admin/vehicles" },
-      { label: "Delivery Ops", href: "/admin/delivery" },
-      { label: "Driver Assignment", href: "/admin/driver-assignment" },
-    ],
-  },
-  {
-    heading: "Finance & Access",
-    items: [
-      { label: "Outstanding", href: "/admin/outstanding" },
-      { label: "Collections", href: "/admin/collections" },
-      { label: "Invoices", href: "/admin/invoices" },
-      { label: "Settlement", href: "/admin/settlement" },
-      { label: "Users", href: "/admin/users" },
+      { label: "Users & Access", href: "/admin/users" },
     ],
   },
 ];
@@ -59,7 +35,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Keep /admin/login clean without the sidebar chrome.
   if (pathname === "/admin/login") {
     return <div className="min-h-screen bg-slate-50">{children}</div>;
   }
@@ -72,7 +47,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-slate-50 lg:flex-row">
-      {/* Mobile top bar */}
       <div className="flex items-center justify-between bg-navy px-4 py-3 text-white lg:hidden">
         <span className="text-sm font-extrabold tracking-wide">ChickBazaar Admin</span>
         <button
@@ -85,7 +59,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </button>
       </div>
 
-      {/* Sidebar */}
       <aside
         className={`${
           mobileOpen ? "flex" : "hidden"
@@ -106,20 +79,20 @@ export function AdminShell({ children }: { children: ReactNode }) {
             />
           </Link>
 
-          <div className="mb-4 rounded-lg bg-white/10 px-3 py-2">
+          <div className="mb-5 rounded-lg bg-white/10 px-3 py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-orange">
-              Admin Control Tower
+              Live Chicken Control Tower
             </p>
-            <p className="mt-0.5 text-xs text-white/75">Ecosystem Management</p>
+            <p className="mt-0.5 text-xs text-white/75">Auto-Margin: +₹3 / kg</p>
           </div>
 
-          <nav className="space-y-5">
+          <nav className="space-y-6">
             {NAV_GROUPS.map((group) => (
               <div key={group.heading}>
                 <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
                   {group.heading}
                 </p>
-                <div className="grid gap-0.5">
+                <div className="grid gap-1">
                   {group.items.map((item) => {
                     const active = pathname === item.href;
                     return (
@@ -127,7 +100,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileOpen(false)}
-                        className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                        className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
                           active
                             ? "bg-orange/20 text-orange"
                             : "text-white/80 hover:bg-white/10 hover:text-white"

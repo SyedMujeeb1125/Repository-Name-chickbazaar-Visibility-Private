@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  IndianRupee,
   TrendingUp,
   Truck,
   Users,
@@ -13,6 +14,12 @@ import {
 } from "lucide-react";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getMarketplaceSnapshot } from "@/lib/marketplace";
+import {
+  CHICKBAZAAR_MARGIN_PER_KG,
+  formatInr,
+  getBuyerRatePerKg,
+  getPlatformProfit,
+} from "@/lib/pricing";
 import { getTodayRate } from "@/lib/rate-service";
 import { supabase } from "@/lib/supabase";
 
@@ -31,20 +38,17 @@ export default async function AdminPage() {
     redirect("/admin/login");
   }
 
-  const [snapshot, crmAccounts, orders, retailers, farmPartners, ledger, todayRate] =
-    await Promise.all([
-      getMarketplaceSnapshot(),
-      safeSelect("crm_accounts", "id, role, status"),
-      safeSelect("orders"),
-      safeSelect("retailers"),
-      safeSelect("farm_partners"),
-      safeSelect("retailer_ledger", "debit, credit"),
-      getTodayRate().catch(() => null),
-    ]);
+  const [snapshot, crmAccounts, todayRate] = await Promise.all([
+    getMarketplaceSnapshot(),
+    safeSelect("crm_accounts", "id, role, status"),
+    getTodayRate().catch(() => null),
+  ]);
 
-  const { summary, inventory, requirements } = snapshot;
+  const { summary, inventory, requirements, loads } = snapshot;
 
-  // Smart supply-vs-demand balance
+  const paperRate = todayRate && Number(todayRate.rate) > 0 ? Number(todayRate.rate) : null;
+  const buyerRate = getBuyerRatePerKg(paperRate);
+
   const totalDemandKg = summary.totalRetailerDemandKg + summary.totalWholesalerDemandKg;
   const supplyBalanceKg = summary.availableSupplyKg - totalDemandKg;
   const coveragePct =
@@ -54,59 +58,31 @@ export default async function AdminPage() {
         ? 100
         : 0;
 
-  // Role breakdown from CRM accounts
-  const countRole = (role: string) =>
-    crmAccounts.filter((a: any) => a.role === role).length;
+  const estimatedProfit = getPlatformProfit(summary.claimedSupplyKg);
+  const potentialProfit = getPlatformProfit(summary.totalSupplyKg);
 
-  // Legacy financial metrics
-  const totalRevenue = orders.reduce(
-    (sum: number, o: any) => sum + Number(o.final_amount ?? 0),
-    0
-  );
-  const totalCollected = ledger.reduce(
-    (sum: number, r: any) => sum + Number(r.credit ?? 0),
-    0
-  );
-  const ledgerOutstanding = ledger.reduce(
-    (sum: number, r: any) => sum + Number(r.debit ?? 0) - Number(r.credit ?? 0),
-    0
-  );
+  const countRole = (role: string) => crmAccounts.filter((a: any) => a.role === role).length;
 
-  // Actionable smart alerts
-  const pendingRetailers = retailers.filter((r: any) => r.status === "new").length;
-  const pendingFarms = farmPartners.filter((f: any) => f.status === "new").length;
-  const alerts: { label: string; detail: string; href: string; tone: "amber" | "red" | "blue" }[] = [];
-
+  const alerts: { label: string; detail: string; href: string }[] = [];
+  if (!paperRate) {
+    alerts.push({
+      label: "Today's paper rate is not published",
+      detail: "Publish today's rate so CRM portals auto-calculate Farm & Buyer (+₹3/kg) prices.",
+      href: "/admin/rates",
+    });
+  }
   if (totalDemandKg > summary.availableSupplyKg) {
     alerts.push({
       label: `Supply Deficit: ${Math.abs(supplyBalanceKg).toLocaleString("en-IN")} kg short`,
-      detail: "Open demand exceeds available farm inventory. Contact partner farms to post stock.",
+      detail: "Open buyer demand exceeds available farm stock.",
       href: "/admin/marketplace",
-      tone: "red",
     });
   }
   if (summary.openRetailerCount > 0) {
     alerts.push({
       label: `${summary.openRetailerCount} open retailer requirement${summary.openRetailerCount === 1 ? "" : "s"}`,
-      detail: "Awaiting distributor or wholesaler vehicle assignment.",
+      detail: "Waiting for a distributor or wholesaler with a vehicle to claim.",
       href: "/admin/marketplace",
-      tone: "amber",
-    });
-  }
-  if (pendingRetailers > 0) {
-    alerts.push({
-      label: `${pendingRetailers} retailer approval${pendingRetailers === 1 ? "" : "s"} pending`,
-      detail: "Review GST details and approve new shop accounts.",
-      href: "/admin/retailers",
-      tone: "blue",
-    });
-  }
-  if (pendingFarms > 0) {
-    alerts.push({
-      label: `${pendingFarms} farm partner approval${pendingFarms === 1 ? "" : "s"} pending`,
-      detail: "Verify capacity and approve new farm suppliers.",
-      href: "/admin/farms",
-      tone: "blue",
     });
   }
 
@@ -116,26 +92,30 @@ export default async function AdminPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange">
-            ChickBazaar Control Tower
+            Automated Live Chicken Ecosystem
           </p>
           <h1 className="mt-1 text-3xl font-extrabold text-navy">
-            Ecosystem Intelligence
+            Control Tower
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Live supply, demand, CRM accounts, fleet loads, and finance in one command center.
+            Zero manual dispatch. Farms post stock, buyers post demand, and ChickBazaar earns{" "}
+            <strong className="text-navy">₹{CHICKBAZAAR_MARGIN_PER_KG}/kg</strong> automatically.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-right shadow-sm">
+          <Link
+            href="/admin/rates"
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-right shadow-sm transition hover:border-orange"
+          >
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Today&apos;s Rate
+              Private CRM Rate (Auto +₹3)
             </p>
-            <p className="text-lg font-extrabold text-navy">
-              {todayRate && Number(todayRate.rate) > 0
-                ? `₹${Number(todayRate.rate).toFixed(0)} / kg`
-                : "Not Published"}
+            <p className="text-sm font-extrabold text-navy">
+              {paperRate
+                ? `Farm ${formatInr(paperRate)} → Buyer ${formatInr(buyerRate)}`
+                : "Set Today's Rate →"}
             </p>
-          </div>
+          </Link>
           <Link
             href="/admin/marketplace"
             className="inline-flex items-center gap-2 rounded-xl bg-orange px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-orange/90"
@@ -145,63 +125,69 @@ export default async function AdminPage() {
         </div>
       </div>
 
-      {/* Primary KPI Grid */}
+      {/* Primary KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold uppercase tracking-wide">Available Farm Supply</span>
+            <span className="text-xs font-bold uppercase tracking-wide">Available Farm Stock</span>
             <Warehouse size={18} className="text-emerald-600" />
           </div>
           <p className="mt-3 text-3xl font-extrabold text-navy">
-            {summary.availableSupplyKg.toLocaleString("en-IN")} <span className="text-base font-bold text-slate-400">kg</span>
+            {summary.availableSupplyKg.toLocaleString("en-IN")}{" "}
+            <span className="text-base font-bold text-slate-400">kg</span>
           </p>
           <p className="mt-1 text-xs text-slate-500">{summary.activeFarmPosts} active farm posts</p>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold uppercase tracking-wide">Total Open Demand</span>
+            <span className="text-xs font-bold uppercase tracking-wide">Open Buyer Demand</span>
             <TrendingUp size={18} className="text-orange" />
           </div>
           <p className="mt-3 text-3xl font-extrabold text-navy">
-            {totalDemandKg.toLocaleString("en-IN")} <span className="text-base font-bold text-slate-400">kg</span>
+            {totalDemandKg.toLocaleString("en-IN")}{" "}
+            <span className="text-base font-bold text-slate-400">kg</span>
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Retailer: {summary.totalRetailerDemandKg.toLocaleString("en-IN")} kg · Wholesale: {summary.totalWholesalerDemandKg.toLocaleString("en-IN")} kg
+            Retail: {summary.totalRetailerDemandKg.toLocaleString("en-IN")} kg · Wholesale:{" "}
+            {summary.totalWholesalerDemandKg.toLocaleString("en-IN")} kg
           </p>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold uppercase tracking-wide">Active Vehicle Loads</span>
-            <Truck size={18} className="text-blue-600" />
+            <span className="text-xs font-bold uppercase tracking-wide">Auto Margin Earned</span>
+            <IndianRupee size={18} className="text-emerald-600" />
           </div>
-          <p className="mt-3 text-3xl font-extrabold text-navy">{summary.activeLoads}</p>
+          <p className="mt-3 text-3xl font-extrabold text-emerald-700">
+            {formatInr(estimatedProfit)}
+          </p>
           <p className="mt-1 text-xs text-slate-500">
-            {summary.claimedSupplyKg.toLocaleString("en-IN")} kg claimed for pickup
+            Potential on posted stock: {formatInr(potentialProfit)}
           </p>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold uppercase tracking-wide">CRM Accounts</span>
+            <span className="text-xs font-bold uppercase tracking-wide">Registered Accounts</span>
             <Users size={18} className="text-navy" />
           </div>
           <p className="mt-3 text-3xl font-extrabold text-navy">{crmAccounts.length}</p>
           <p className="mt-1 text-xs text-slate-500">
-            {countRole("farm_owner")} Farms · {countRole("distributor")} Dist · {countRole("wholesaler")} Whol · {countRole("retailer")} Ret
+            {countRole("farm_owner")} Farm · {countRole("distributor")} Dist ·{" "}
+            {countRole("wholesaler")} Whol · {countRole("retailer")} Ret
           </p>
         </div>
       </div>
 
-      {/* Supply vs Demand Balance + Smart Action Queue */}
-      <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+      {/* Supply vs Demand + Action Queue */}
+      <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-extrabold text-navy">Supply vs. Demand Health</h2>
+              <h2 className="text-lg font-extrabold text-navy">Live Supply vs. Demand</h2>
               <p className="mt-0.5 text-xs text-slate-500">
-                Real-time live chicken balance across posted farms and buyers
+                Real-time automated balance — distributors claim directly with their own vehicles
               </p>
             </div>
             <span
@@ -236,38 +222,25 @@ export default async function AdminPage() {
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-3 gap-3 border-t border-slate-100 pt-5 text-center">
-            <div>
-              <p className="text-[11px] font-semibold uppercase text-slate-500">Revenue</p>
-              <p className="mt-1 text-lg font-extrabold text-navy">
-                ₹{totalRevenue.toLocaleString("en-IN")}
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase text-slate-500">Collected</p>
-              <p className="mt-1 text-lg font-extrabold text-emerald-700">
-                ₹{totalCollected.toLocaleString("en-IN")}
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase text-slate-500">Outstanding</p>
-              <p className="mt-1 text-lg font-extrabold text-red-600">
-                ₹{ledgerOutstanding.toLocaleString("en-IN")}
-              </p>
-            </div>
+          <div className="mt-6 flex items-center gap-3 rounded-lg bg-slate-50 px-4 py-3 text-xs text-slate-600">
+            <Truck size={16} className="shrink-0 text-orange" />
+            <span>
+              <strong>{summary.activeLoads}</strong> active vehicle claims (
+              {summary.claimedSupplyKg.toLocaleString("en-IN")} kg claimed by partner distributors &amp; wholesalers).
+            </span>
           </div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center gap-2">
             <AlertTriangle size={18} className="text-orange" />
-            <h2 className="text-lg font-extrabold text-navy">Smart Action Queue</h2>
+            <h2 className="text-lg font-extrabold text-navy">Action Alerts</h2>
           </div>
 
           {alerts.length === 0 ? (
             <div className="mt-5 flex items-center gap-3 rounded-lg bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
               <CheckCircle2 size={18} />
-              All clear — no pending approvals or unmatched alerts right now.
+              Everything is balanced and automated.
             </div>
           ) : (
             <div className="mt-4 space-y-2.5">
@@ -289,33 +262,53 @@ export default async function AdminPage() {
         </div>
       </div>
 
-      {/* Live Marketplace Feeds */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* Live Feeds */}
+      <div className="grid gap-6 lg:grid-cols-3">
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-navy">Latest Farm Inventory</h2>
-            <Link href="/admin/marketplace" className="text-xs font-bold text-orange hover:underline">
-              View All →
-            </Link>
-          </div>
+          <h2 className="text-base font-extrabold text-navy">Farm Posts ({inventory.length})</h2>
           {inventory.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">No farm inventory posted yet.</p>
+            <p className="mt-3 text-xs text-slate-500">No farm stock posted yet.</p>
           ) : (
-            <div className="mt-4 divide-y divide-slate-100">
-              {inventory.slice(0, 5).map((item) => (
-                <div key={item.id} className="flex items-center justify-between py-3 text-sm">
-                  <div>
-                    <p className="font-bold text-navy">{item.farm_name}</p>
-                    <p className="text-xs text-slate-500">{item.location}, {item.city}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-extrabold text-emerald-700">
-                      {Number(item.total_weight_kg).toLocaleString("en-IN")} kg
-                    </p>
+            <div className="mt-3 divide-y divide-slate-100">
+              {inventory.slice(0, 5).map((item) => {
+                const farmRate = item.indicative_rate_per_kg ? Number(item.indicative_rate_per_kg) : null;
+                const bRate = getBuyerRatePerKg(farmRate);
+                return (
+                  <div key={item.id} className="py-2.5 text-sm">
+                    <div className="flex justify-between gap-2">
+                      <p className="font-bold text-navy">{item.farm_name}</p>
+                      <p className="font-extrabold text-emerald-700">
+                        {Number(item.total_weight_kg).toLocaleString("en-IN")} kg
+                      </p>
+                    </div>
                     <p className="text-xs text-slate-500">
-                      Claimed {Number(item.claimed_weight_kg).toLocaleString("en-IN")} kg
+                      {item.location}
+                      {farmRate ? ` · Farm ${formatInr(farmRate)} → Buyer ${formatInr(bRate)}` : ""}
                     </p>
                   </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-base font-extrabold text-navy">Buyer Requirements ({requirements.length})</h2>
+          {requirements.length === 0 ? (
+            <p className="mt-3 text-xs text-slate-500">No daily requirements posted yet.</p>
+          ) : (
+            <div className="mt-3 divide-y divide-slate-100">
+              {requirements.slice(0, 5).map((req) => (
+                <div key={req.id} className="py-2.5 text-sm">
+                  <div className="flex justify-between gap-2">
+                    <p className="font-bold text-navy">{req.business_name}</p>
+                    <p className="font-extrabold text-orange">
+                      {Number(req.required_weight_kg).toLocaleString("en-IN")} kg
+                    </p>
+                  </div>
+                  <p className="text-xs capitalize text-slate-500">
+                    {req.party_type} · {req.location} · {req.status.replace("_", " ")}
+                  </p>
                 </div>
               ))}
             </div>
@@ -323,32 +316,22 @@ export default async function AdminPage() {
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-navy">Latest Buyer Requirements</h2>
-            <Link href="/admin/marketplace" className="text-xs font-bold text-orange hover:underline">
-              View All →
-            </Link>
-          </div>
-          {requirements.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">No daily requirements posted yet.</p>
+          <h2 className="text-base font-extrabold text-navy">Vehicle Claims ({loads.length})</h2>
+          {loads.length === 0 ? (
+            <p className="mt-3 text-xs text-slate-500">No vehicle claims recorded yet.</p>
           ) : (
-            <div className="mt-4 divide-y divide-slate-100">
-              {requirements.slice(0, 5).map((req) => (
-                <div key={req.id} className="flex items-center justify-between py-3 text-sm">
-                  <div>
-                    <p className="font-bold text-navy">{req.business_name}</p>
-                    <p className="text-xs capitalize text-slate-500">
-                      {req.party_type} · {req.location}
+            <div className="mt-3 divide-y divide-slate-100">
+              {loads.slice(0, 5).map((load) => (
+                <div key={load.id} className="py-2.5 text-sm">
+                  <div className="flex justify-between gap-2">
+                    <p className="font-bold text-navy">{load.distributor_name}</p>
+                    <p className="font-extrabold text-emerald-700">
+                      +{formatInr(getPlatformProfit(load.claimed_weight_kg))}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-extrabold text-orange">
-                      {Number(req.required_weight_kg).toLocaleString("en-IN")} kg
-                    </p>
-                    <p className="text-xs capitalize text-slate-500">
-                      {req.status.replace("_", " ")}
-                    </p>
-                  </div>
+                  <p className="text-xs text-slate-500">
+                    {load.vehicle_number} · {Number(load.claimed_weight_kg).toLocaleString("en-IN")} kg
+                  </p>
                 </div>
               ))}
             </div>

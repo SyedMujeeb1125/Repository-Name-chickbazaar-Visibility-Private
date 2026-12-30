@@ -205,7 +205,7 @@ export function FarmDashboardClient({ session }: { session?: CrmSessionPayload }
             </div>
             <div>
               <label className="text-xs font-bold uppercase tracking-wide text-slate-600">
-                Rate / kg (₹)
+                Your Farm Rate (₹/kg)
               </label>
               <input
                 type="number"

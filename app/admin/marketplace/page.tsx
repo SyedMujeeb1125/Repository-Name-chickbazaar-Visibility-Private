@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getMarketplaceSnapshot } from "@/lib/marketplace";
+import { CHICKBAZAAR_MARGIN_PER_KG, formatInr, getBuyerRatePerKg, getPlatformProfit } from "@/lib/pricing";
 import { supabase } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -121,22 +122,29 @@ export default async function AdminMarketplacePage() {
             {inventory.length === 0 ? (
               <p className="text-slate-500">No farm posts yet.</p>
             ) : (
-              inventory.map((item) => (
+              inventory.map((item) => {
+                const farmRate = item.indicative_rate_per_kg ? Number(item.indicative_rate_per_kg) : null;
+                const buyerRate = getBuyerRatePerKg(farmRate);
+                return (
                 <div key={item.id} className="flex items-center justify-between border-b border-slate-100 py-2">
                   <div>
                     <p className="font-semibold text-slate-900">{item.farm_name}</p>
-                    <p className="text-xs text-slate-500">{item.location}, {item.city}</p>
+                    <p className="text-xs text-slate-500">
+                      {item.location}, {item.city}
+                      {farmRate ? ` · Farm ${formatInr(farmRate)} → Buyer ${formatInr(buyerRate)} (+₹${CHICKBAZAAR_MARGIN_PER_KG})` : ""}
+                    </p>
                   </div>
                   <div className="text-right">
                     <p className="font-bold text-emerald-700">
                       {Number(item.total_weight_kg).toLocaleString("en-IN")} kg
                     </p>
                     <p className="text-xs text-slate-500">
-                      Claimed: {Number(item.claimed_weight_kg).toLocaleString("en-IN")} kg
+                      Claimed: {Number(item.claimed_weight_kg).toLocaleString("en-IN")} kg · Margin: {formatInr(getPlatformProfit(item.claimed_weight_kg))}
                     </p>
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>

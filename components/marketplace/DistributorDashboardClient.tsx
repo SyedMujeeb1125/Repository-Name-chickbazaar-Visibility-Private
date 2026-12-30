@@ -257,9 +257,16 @@ export function DistributorDashboardClient({ session }: { session?: CrmSessionPa
                           <MapPin size={13} /> {inv.location}, {inv.city}
                         </p>
                       </div>
-                      <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-700">
-                        {available.toLocaleString("en-IN")} kg left
-                      </span>
+                      <div className="text-right">
+                        <span className="inline-block rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-700">
+                          {available.toLocaleString("en-IN")} kg left
+                        </span>
+                        {(inv as any).buyer_rate_per_kg && (
+                          <p className="mt-1 text-xs font-extrabold text-navy">
+                            ₹{Number((inv as any).buyer_rate_per_kg).toLocaleString("en-IN")} / kg
+                          </p>
+                        )}
+                      </div>
                     </div>
 
                     {available > 0 && (
