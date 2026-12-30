@@ -4,45 +4,53 @@ import { PageHero } from "@/components/page-hero";
 import { Section } from "@/components/section";
 
 export const metadata: Metadata = {
-  title: "Poultry Products",
-  description: "Explore live broiler chicken and planned chilled poultry and egg product categories on ChickBazaar."
+  title: "Live Chicken Marketplace",
+  description:
+    "ChickBazaar trades exclusively in live broiler chicken measured in kilograms (kg), with private CRM-only pricing.",
 };
 
-const categories = [
-  { name: "Live Broiler Chicken", status: "Active", description: "Fresh live broiler chickens sourced from verified partner farms and billed on actual delivered weight." },
-  { name: "Whole Dressed Chicken (Chilled)", status: "Planned / City Rollout", description: "Non-frozen chilled whole dressed poultry prepared for retail and HoReCa distribution." },
-  { name: "Skinless & Curry-Cut Chicken (Chilled)", status: "Planned / City Rollout", description: "Chilled cut portions managed with batch traceability and temperature-controlled logistics." },
-  { name: "Boneless & Portions (Chilled)", status: "Planned / City Rollout", description: "Portion-specific chilled poultry products for restaurants, hotels, and institutions." },
-  { name: "Farm Eggs (Bulk & Retail)", status: "Planned / City Rollout", description: "Graded table eggs managed as a separate product category on shared logistics and billing infrastructure." }
+const highlights = [
+  {
+    name: "Live Broiler Chicken (kg)",
+    status: "Active Nationwide",
+    description:
+      "Every farm post, wholesaler purchase, distributor vehicle claim, and retailer requirement is traded strictly in kilograms (kg).",
+  },
+  {
+    name: "Private CRM-Only Daily Pricing",
+    status: "Registered Users Only",
+    description:
+      "Daily rates follow the official paper rate and are visible exclusively inside authenticated Farm, Distributor, Wholesaler, and Retailer CRM portals.",
+  },
+  {
+    name: "Partner Vehicle Fulfillment",
+    status: "Automated Matching",
+    description:
+      "Distributors and wholesalers with their own vehicles view live farm stock by location, claim loads in one click, and deliver directly to listed retailers.",
+  },
 ];
 
 export default function ProductsPage() {
   return (
     <>
-      <PageHero eyebrow="Product Catalogue" title="Poultry Products Built for Indian Commerce">
-        Availability depends on your active city and service zone. Only operationally active products are enabled for ordering.
+      <PageHero eyebrow="What We Trade" title="100% Focused on Live Chicken in Kilograms">
+        ChickBazaar is built around speed, transparency, and simplicity — one commodity, one unit (kg), and one automated marketplace loop.
       </PageHero>
       <Section>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {categories.map((cat) => (
-            <div key={cat.name} className="rounded-lg border border-slate-100 bg-white p-6 shadow-sm">
-              <span
-                className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${
-                  cat.status === "Active"
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-slate-100 text-slate-600"
-                }`}
-              >
-                {cat.status}
+        <div className="grid gap-6 md:grid-cols-3">
+          {highlights.map((item) => (
+            <div key={item.name} className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+              <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                {item.status}
               </span>
-              <h2 className="mt-4 text-xl font-extrabold text-navy">{cat.name}</h2>
-              <p className="mt-3 text-sm leading-6 text-slate-600">{cat.description}</p>
+              <h2 className="mt-4 text-xl font-extrabold text-navy">{item.name}</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-600">{item.description}</p>
             </div>
           ))}
         </div>
         <div className="mt-10 flex flex-wrap gap-3">
-          <ButtonLink href="/order-chicken">Order Live Broiler Chicken</ButtonLink>
-          <ButtonLink href="/contact" variant="ghost">Enquire For Bulk Supply</ButtonLink>
+          <ButtonLink href="/register">Create CRM Account</ButtonLink>
+          <ButtonLink href="/login" variant="ghost">Login to Your Portal</ButtonLink>
         </div>
       </Section>
     </>

@@ -5,46 +5,50 @@ import { Section } from "@/components/section";
 
 export const metadata: Metadata = {
   title: "Partner With Us",
-  description: "Join ChickBazaar as a partner farm, poultry retailer, transporter, or enterprise buyer."
+  description:
+    "Join ChickBazaar as a Farm Owner, Distributor with vehicles, Wholesaler, or Retailer.",
 };
 
 const partnerships = [
   {
-    title: "Poultry Farms",
-    text: "Supply live broiler chickens or partner on upcoming egg and chilled supply programs.",
-    href: "/farm-partner",
-    cta: "Apply As Farm Partner"
+    title: "Farm Owners",
+    text: "Publish your available live chicken inventory (kg) in one click and get matched immediately with vehicle-backed buyers.",
+    href: "/register?role=farm_owner",
+    cta: "Register Farm",
+  },
+  {
+    title: "Distributors (With Vehicles)",
+    text: "See live farm availability by location, claim loads in kilograms, and deliver directly to listed retail shops.",
+    href: "/register?role=distributor",
+    cta: "Register as Distributor",
+  },
+  {
+    title: "Wholesalers",
+    text: "Update daily bulk requirements in one click, source directly from farms, and manage retail fulfillment from one CRM.",
+    href: "/register?role=wholesaler",
+    cta: "Register as Wholesaler",
   },
   {
     title: "Retailers & Chicken Shops",
-    text: "Register your shop to access daily rates, scheduled ordering, and delivery tracking.",
-    href: "/register",
-    cta: "Register Your Shop"
+    text: "Post your daily live chicken (kg) requirement in seconds and track when a distributor picks up and delivers.",
+    href: "/register?role=retailer",
+    cta: "Register Your Shop",
   },
-  {
-    title: "Enterprise & HoReCa Buyers",
-    text: "Hotels, restaurants, caterers, and institutions looking for structured bulk procurement.",
-    href: "/enterprise",
-    cta: "Explore Enterprise"
-  },
-  {
-    title: "Fleet & Logistics Partners",
-    text: "Work with ChickBazaar on city-level farm pickup and chilled/live transportation.",
-    href: "/contact",
-    cta: "Contact Operations"
-  }
 ];
 
 export default function PartnerWithUsPage() {
   return (
     <>
-      <PageHero eyebrow="Partner With Us" title="Build India's Poultry Network Together">
-        Whether you raise birds, run a retail shop, operate a commercial kitchen, or manage transport fleets, ChickBazaar offers a structured partnership pathway.
+      <PageHero eyebrow="Partner With Us" title="Join India's Automated Live Chicken Ecosystem">
+        Every role gets a dedicated login, private CRM pricing, and a 1-click dashboard built for daily live chicken trading in kilograms (kg).
       </PageHero>
       <Section>
         <div className="grid gap-6 sm:grid-cols-2">
           {partnerships.map((item) => (
-            <div key={item.title} className="flex flex-col justify-between rounded-lg border border-slate-100 bg-white p-6 shadow-sm">
+            <div
+              key={item.title}
+              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-7 shadow-sm"
+            >
               <div>
                 <h2 className="text-xl font-extrabold text-navy">{item.title}</h2>
                 <p className="mt-3 text-sm leading-6 text-slate-600">{item.text}</p>

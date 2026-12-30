@@ -4,38 +4,36 @@ import { PageHero } from "@/components/page-hero";
 import { Section } from "@/components/section";
 
 export const metadata: Metadata = {
-  title: "Enterprise Customers",
-  description: "Contract pricing, multi-location procurement, and centralized invoicing for bulk poultry buyers."
+  title: "Enterprise & Bulk Buyers",
+  description:
+    "Automated bulk live chicken procurement in kilograms (kg) with private CRM pricing and reliable vehicle-backed sourcing.",
 };
 
 const capabilities = [
-  ["Contract & Negotiated Pricing", "Configure custom rate cards and commercial terms per enterprise agreement."],
-  ["Multiple Delivery Locations", "Manage hotels, kitchens, or outlets across cities under one parent account."],
-  ["Scheduled Recurring Orders", "Automate regular bulk poultry and egg procurement schedules."],
-  ["Centralized Billing & Statements", "Monthly account statements, GST invoices, and credit terms where approved."]
+  ["Bulk Live Chicken Sourcing (kg)", "Post daily bulk kg requirements in one click and gain immediate visibility across active farm inventory."],
+  ["Private Rate Transparency", "View your exact daily buying rate directly inside your authenticated CRM portal — never exposed publicly."],
+  ["Partner Vehicle Fulfillment", "Coordinate farm pickups seamlessly using distributor and wholesaler vehicles connected on the platform."],
+  ["Real-Time Status Tracking", "Track every requirement automatically from Open → Claimed → Picked Up → Delivered."],
 ];
 
 export default function EnterprisePage() {
   return (
     <>
-      <PageHero eyebrow="Enterprise Procurement" title="Scale Bulk Poultry Sourcing Across Locations">
-        Designed for hospitality groups, caterers, hospitals, schools, supermarkets, and institutional buyers seeking dependable poultry supply.
+      <PageHero eyebrow="Bulk Procurement" title="Scale Live Chicken Sourcing in Kilograms">
+        Built for high-volume wholesalers, distributors, and commercial buyers who need real-time visibility into farm-gate supply.
       </PageHero>
       <Section>
         <div className="grid gap-6 sm:grid-cols-2">
           {capabilities.map(([title, text]) => (
-            <div key={title} className="rounded-lg border border-slate-100 bg-white p-6 shadow-sm">
+            <div key={title} className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
               <h2 className="text-xl font-extrabold text-navy">{title}</h2>
               <p className="mt-3 text-sm leading-6 text-slate-600">{text}</p>
             </div>
           ))}
         </div>
-        <p className="mt-8 text-sm text-slate-600">
-          Note: Chilled processed cuts and egg bulk supply roll out progressively city-by-city as processing and cold-chain infrastructure become operational.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href="/contact">Contact Enterprise Sales</ButtonLink>
-          <ButtonLink href="/register" variant="ghost">Create Business Account</ButtonLink>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <ButtonLink href="/register?role=wholesaler">Register as Wholesaler</ButtonLink>
+          <ButtonLink href="/login/wholesaler" variant="ghost">Wholesaler Login</ButtonLink>
         </div>
       </Section>
     </>

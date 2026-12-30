@@ -113,8 +113,9 @@ export default async function Home() {
             <p className="mt-6 max-w-2xl text-lg leading-8 text-white/80">
               ChickBazaar connects <strong className="text-white">farm owners</strong>,{" "}
               <strong className="text-white">distributors &amp; wholesalers with vehicles</strong>, and{" "}
-              <strong className="text-white">retailers</strong> in a single real-time ecosystem.
-              Update stock or demand in one click — we handle the visibility and coordination.
+              <strong className="text-white">retailers</strong> in a single automated,{" "}
+              <strong className="text-white">kg-only</strong> live chicken ecosystem.
+              Daily rates are private inside registered CRM portals only.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
