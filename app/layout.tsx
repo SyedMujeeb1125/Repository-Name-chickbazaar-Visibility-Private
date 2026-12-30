@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
-import { WhatsAppButton } from "@/components/whatsapp-button";
+import { AppChrome } from "@/components/app-chrome";
 import Script from "next/script";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -46,10 +44,7 @@ export default function RootLayout({
       <body
         className={`${inter.className} min-h-screen bg-white antialiased`}
       >
-        <Header />
-        <main>{children}</main>
-        <Footer />
-        <WhatsAppButton />
+        <AppChrome>{children}</AppChrome>
         <Script src="https://checkout.razorpay.com/v1/checkout.js" />
       </body>
     </html>

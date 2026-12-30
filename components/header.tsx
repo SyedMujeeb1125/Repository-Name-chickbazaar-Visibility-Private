@@ -53,7 +53,7 @@ export function Header() {
     checkAuth();
     window.addEventListener("focus", checkAuth);
     return () => window.removeEventListener("focus", checkAuth);
-  }, []);
+  }, [pathname]);
 
   const navItems = loggedIn
     ? [

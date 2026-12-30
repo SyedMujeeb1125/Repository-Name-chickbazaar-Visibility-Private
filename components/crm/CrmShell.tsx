@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { LogOut, MapPin, Truck } from "lucide-react";
 import type { ReactNode } from "react";
@@ -28,9 +29,19 @@ export function CrmShell({ session, navItems, children }: Props) {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-slate-100">
-      <div className="mx-auto flex max-w-[1440px] flex-col lg:flex-row">
-        <aside className="w-full shrink-0 bg-navy p-5 text-white lg:min-h-[calc(100vh-4rem)] lg:w-64">
+    <div className="flex min-h-screen w-full flex-col bg-slate-50 lg:flex-row">
+      <aside className="flex w-full shrink-0 flex-col justify-between bg-navy text-white lg:sticky lg:top-0 lg:h-screen lg:w-64">
+        <div className="p-5">
+          <Link href="/" className="mb-6 flex items-center gap-2 rounded-lg bg-white px-3 py-2">
+            <Image
+              src="/logo.png"
+              alt="ChickBazaar"
+              width={180}
+              height={40}
+              className="h-8 w-auto"
+            />
+          </Link>
+
           <div className="border-b border-white/15 pb-5">
             <span className="inline-block rounded-full bg-orange/20 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-orange">
               {meta.label} CRM
@@ -50,7 +61,7 @@ export function CrmShell({ session, navItems, children }: Props) {
             )}
           </div>
 
-          <nav className="mt-5 grid gap-1.5">
+          <nav className="mt-5 grid gap-1">
             {navItems.map((item) => (
               <Link
                 key={item.href + item.label}
@@ -61,18 +72,20 @@ export function CrmShell({ session, navItems, children }: Props) {
               </Link>
             ))}
           </nav>
+        </div>
 
+        <div className="border-t border-white/15 p-5">
           <button
             type="button"
             onClick={handleLogout}
-            className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/20 px-3 py-2.5 text-sm font-semibold text-white/90 transition hover:bg-white/10"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/20 px-3 py-2.5 text-sm font-semibold text-white/90 transition hover:bg-white/10"
           >
             <LogOut size={15} /> Sign Out
           </button>
-        </aside>
+        </div>
+      </aside>
 
-        <div className="min-w-0 flex-1">{children}</div>
-      </div>
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }

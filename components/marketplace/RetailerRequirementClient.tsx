@@ -114,22 +114,24 @@ export function RetailerRequirementClient({ session }: { session?: CrmSessionPay
             <h2 className="text-xl font-extrabold">Post Your Requirement</h2>
           </div>
 
-          <div className="flex gap-2">
-            {(["retailer", "wholesaler"] as const).map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => setPartyType(type)}
-                className={`rounded-md px-4 py-2 text-xs font-bold capitalize ${
-                  partyType === type
-                    ? "bg-navy text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                {type}
-              </button>
-            ))}
-          </div>
+          {!session && (
+            <div className="flex gap-2">
+              {(["retailer", "wholesaler"] as const).map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setPartyType(type)}
+                  className={`rounded-md px-4 py-2 text-xs font-bold capitalize ${
+                    partyType === type
+                      ? "bg-navy text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
