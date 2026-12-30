@@ -8,29 +8,31 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
-    default: "ChickBazaar | India's B2B Poultry Marketplace",
+    default: "ChickBazaar | Live Chicken Marketplace",
     template: "%s | ChickBazaar"
   },
   description:
-    "Order fresh live broiler chickens for your shop through ChickBazaar, operated by FruitGlobe International Private Limited.",
+    "India's B2B live chicken marketplace connecting farms, distributors, wholesalers, and retail shops in kilograms. Live in Bengaluru.",
   keywords: [
     "ChickBazaar",
-    "B2B poultry marketplace",
-    "live broiler chicken",
-    "poultry delivery India",
+    "live chicken marketplace",
+    "B2B poultry India",
+    "Bengaluru live chicken",
     "chicken shop procurement"
   ],
   openGraph: {
-    title: "ChickBazaar",
-    description: "Fresh live chickens delivered to your shop.",
+    title: "ChickBazaar | Live Chicken Marketplace",
+    description: "Direct farm-to-shop live chicken supply across India.",
     url: "https://www.chickbazaar.com",
     siteName: "ChickBazaar",
     type: "website"
   },
   icons: {
-    icon: "/chickbazaar-emblem.jpg",
-    shortcut: "/chickbazaar-emblem.jpg",
-    apple: "/chickbazaar-emblem.jpg"
+    icon: [
+      { url: "/favicon-emblem.png", type: "image/png", sizes: "192x192" }
+    ],
+    shortcut: "/favicon-emblem.png",
+    apple: "/favicon-emblem.png"
   }
 };
 
