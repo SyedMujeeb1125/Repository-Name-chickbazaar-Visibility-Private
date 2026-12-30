@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { MapPin, RefreshCw, Store, Truck, Warehouse } from "lucide-react";
+import { WeighbridgeCalculator } from "@/components/marketplace/WeighbridgeCalculator";
 import type { CrmSessionPayload } from "@/lib/crm-roles";
 import type { MarketplaceSnapshot } from "@/lib/marketplace";
 
@@ -363,6 +364,8 @@ export function DistributorDashboardClient({ session }: { session?: CrmSessionPa
           )}
         </div>
       </div>
+
+      <WeighbridgeCalculator />
     </div>
   );
 }
