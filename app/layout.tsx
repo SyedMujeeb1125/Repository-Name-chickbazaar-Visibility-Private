@@ -28,9 +28,9 @@ export const metadata: Metadata = {
     type: "website"
   },
   icons: {
-    icon: "/favicon.png",
-    shortcut: "/favicon.png",
-    apple: "/favicon.png"
+    icon: "/chickbazaar-emblem.jpg",
+    shortcut: "/chickbazaar-emblem.jpg",
+    apple: "/chickbazaar-emblem.jpg"
   }
 };
 
