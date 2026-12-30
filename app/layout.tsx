@@ -29,10 +29,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon-emblem.png?v=2", type: "image/png", sizes: "192x192" }
+      { url: "/favicon-emblem.png?v=3", type: "image/png", sizes: "192x192" }
     ],
-    shortcut: "/favicon-emblem.png?v=2",
-    apple: "/favicon-emblem.png?v=2"
+    shortcut: "/favicon-emblem.png?v=3",
+    apple: "/favicon-emblem.png?v=3"
   }
 };
 

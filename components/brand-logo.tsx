@@ -37,8 +37,8 @@ export function BrandLogo({ variant = "dark", compact = false }: Props) {
           Chick<span className="text-orange">Bazaar</span>
         </span>
         {!compact && (
-          <span className={`mt-0.5 text-[8.5px] font-bold uppercase tracking-[0.22em] ${subColor}`}>
-            India&apos;s Poultry Market
+          <span className={`mt-0.5 text-[7.5px] font-bold uppercase tracking-[0.14em] ${subColor}`}>
+            India&apos;s B2B Poultry Marketplace
           </span>
         )}
       </span>
