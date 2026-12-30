@@ -31,6 +31,8 @@ export async function POST(request: Request) {
     const contactMobile = String(body.contactMobile ?? session?.mobile ?? "").trim();
     const location = String(body.location ?? session?.location ?? "").trim();
     const city = String(body.city ?? session?.city ?? "Bengaluru").trim() || "Bengaluru";
+    const serviceTerritory = String(body.serviceTerritory ?? "").trim() || null;
+    const deliverySlot = String(body.deliverySlot ?? "").trim() || null;
     const requiredWeightKg = Number(body.requiredWeightKg ?? 0);
     const requiredDate = String(body.requiredDate ?? getTodayIstDate()).trim();
     const notes = String(body.notes ?? "").trim();
@@ -58,6 +60,8 @@ export async function POST(request: Request) {
         contact_mobile: contactMobile,
         location,
         city,
+        service_territory: serviceTerritory,
+        delivery_slot: deliverySlot,
         required_date: requiredDate,
         required_weight_kg: requiredWeightKg,
         fulfilled_weight_kg: 0,

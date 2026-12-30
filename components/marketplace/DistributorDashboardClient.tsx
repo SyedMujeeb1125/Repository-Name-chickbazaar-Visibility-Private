@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MapPin, RefreshCw, Store, Truck, Warehouse } from "lucide-react";
+import { Clock, MapPin, RefreshCw, Store, Truck, Warehouse } from "lucide-react";
 import { WeighbridgeCalculator } from "@/components/marketplace/WeighbridgeCalculator";
+import { BENGALURU_TERRITORIES } from "@/lib/bengaluru";
 import type { CrmSessionPayload } from "@/lib/crm-roles";
 import type { MarketplaceSnapshot } from "@/lib/marketplace";
 
@@ -17,6 +18,7 @@ export function DistributorDashboardClient({ session }: { session?: CrmSessionPa
   const [vehicleNumber, setVehicleNumber] = useState(session?.vehicleNumber ?? "");
   const [location, setLocation] = useState(session?.location ?? "");
   const [requiredWeightKg, setRequiredWeightKg] = useState("1000");
+  const [territoryFilter, setTerritoryFilter] = useState("All");
   const [claimWeights, setClaimWeights] = useState<Record<string, string>>({});
 
   const loadData = useCallback(async () => {
@@ -119,7 +121,12 @@ export function DistributorDashboardClient({ session }: { session?: CrmSessionPa
     await loadData();
   };
 
-  const retailerReqs = (snapshot?.requirements ?? []).filter((r) => r.party_type === "retailer");
+  const retailerReqs = (snapshot?.requirements ?? []).filter((r) => {
+    if (r.party_type !== "retailer") return false;
+    if (territoryFilter === "All") return true;
+    const t = String((r as any).service_territory ?? "").toLowerCase();
+    return t === territoryFilter.toLowerCase();
+  });
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
@@ -304,6 +311,23 @@ export function DistributorDashboardClient({ session }: { session?: CrmSessionPa
             <h2 className="text-lg font-extrabold">Listed Retailer Requirements</h2>
           </div>
 
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {["All", ...BENGALURU_TERRITORIES].map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTerritoryFilter(t)}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
+                  territoryFilter === t
+                    ? "border-navy bg-navy text-white"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                {t === "All" ? "All Bengaluru" : t.replace(" Bengaluru", "")}
+              </button>
+            ))}
+          </div>
+
           {retailerReqs.length === 0 ? (
             <p className="mt-4 text-sm text-slate-500">
               No retailer requirements posted yet today.
@@ -318,6 +342,11 @@ export function DistributorDashboardClient({ session }: { session?: CrmSessionPa
                       <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-600">
                         <MapPin size={13} /> {req.location}, {req.city}
                       </p>
+                      {(req as any).delivery_slot && (
+                        <p className="mt-1 inline-flex items-center gap-1 rounded bg-orange/10 px-2 py-0.5 text-[11px] font-bold text-orange">
+                          <Clock size={11} /> Slot: {(req as any).delivery_slot}
+                        </p>
+                      )}
                     </div>
                     <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-extrabold text-blue-700">
                       {Number(req.required_weight_kg).toLocaleString("en-IN")} kg

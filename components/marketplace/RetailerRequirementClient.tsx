@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, MapPin, PlusCircle, RefreshCw, Store } from "lucide-react";
+import { CheckCircle2, Clock, MapPin, PlusCircle, RefreshCw, Store } from "lucide-react";
+import {
+  BENGALURU_TERRITORIES,
+  RETAILER_DELIVERY_SLOTS,
+  getRequirementWindowStatus,
+} from "@/lib/bengaluru";
 import type { CrmSessionPayload } from "@/lib/crm-roles";
 import type { MarketplaceSnapshot } from "@/lib/marketplace";
 
@@ -20,7 +25,10 @@ export function RetailerRequirementClient({ session }: { session?: CrmSessionPay
   const [contactMobile, setContactMobile] = useState(session?.mobile ?? "");
   const [location, setLocation] = useState(session?.location ?? "");
   const [city, setCity] = useState(session?.city ?? "Bengaluru");
+  const [serviceTerritory, setServiceTerritory] = useState<string>(BENGALURU_TERRITORIES[0]);
+  const [deliverySlot, setDeliverySlot] = useState<string>(RETAILER_DELIVERY_SLOTS[0]);
   const [requiredWeightKg, setRequiredWeightKg] = useState("100");
+  const windowStatus = getRequirementWindowStatus();
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -53,6 +61,8 @@ export function RetailerRequirementClient({ session }: { session?: CrmSessionPay
           contactMobile,
           location,
           city,
+          serviceTerritory,
+          deliverySlot,
           requiredWeightKg: Number(requiredWeightKg),
         }),
       });
@@ -96,6 +106,20 @@ export function RetailerRequirementClient({ session }: { session?: CrmSessionPay
         >
           <RefreshCw size={15} className={loading ? "animate-spin" : ""} /> Refresh
         </button>
+      </div>
+
+      <div
+        className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${
+          windowStatus.isOpen
+            ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+            : "border-amber-200 bg-amber-50 text-amber-900"
+        }`}
+      >
+        <Clock size={18} className="mt-0.5 shrink-0" />
+        <div>
+          <p className="font-bold">{windowStatus.label}</p>
+          <p className="mt-0.5 text-xs opacity-90">{windowStatus.detail}</p>
+        </div>
       </div>
 
       {!snapshot?.schemaReady && !loading && (
@@ -182,6 +206,41 @@ export function RetailerRequirementClient({ session }: { session?: CrmSessionPay
                 onChange={(e) => setCity(e.target.value)}
                 className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-orange"
               />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                Service Territory (Bengaluru)
+              </label>
+              <select
+                value={serviceTerritory}
+                onChange={(e) => setServiceTerritory(e.target.value)}
+                className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-orange"
+              >
+                {BENGALURU_TERRITORIES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                Preferred Delivery Slot
+              </label>
+              <select
+                value={deliverySlot}
+                onChange={(e) => setDeliverySlot(e.target.value)}
+                className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-orange"
+              >
+                {RETAILER_DELIVERY_SLOTS.map((slot) => (
+                  <option key={slot} value={slot}>
+                    {slot}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
