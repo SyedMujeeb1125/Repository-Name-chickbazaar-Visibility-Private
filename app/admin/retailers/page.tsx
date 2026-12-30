@@ -1,79 +1,49 @@
 export const dynamic = "force-dynamic";
 
+import { redirect } from "next/navigation";
+import {
+  AdminDirectoryClient,
+  type DirectoryRow,
+} from "@/components/admin/AdminDirectoryClient";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
-import { AdminRetailersList } from "@/components/admin-retailers-list";
-
-export default async function RetailersPage() {
-  const [
-    { data: retailers, error: retailersError },
-    { data: retailerLocations, error: locationsError },
-    { data: ledger, error: ledgerError },
-  ] = await Promise.all([
-    supabase.from("retailers").select("*"),
-    supabase.from("retailer_locations").select("*"),
-    supabase.from("retailer_ledger").select("*"),
-  ]);
-
-  if (retailersError) {
-    console.error("[RETAILERS]", retailersError);
+export default async function AdminRetailersPage() {
+  if (!(await isAdminAuthenticated())) {
+    redirect("/admin/login");
   }
 
-  if (locationsError) {
-    console.error("[RETAILER LOCATIONS]", locationsError);
-  }
+  const { data } = await supabase
+    .from("retailers")
+    .select("*")
+    .order("created_at", { ascending: false });
 
-  if (ledgerError) {
-    console.error("[RETAILER LEDGER]", ledgerError);
-  }
-
-  const retailersWithBalance = (retailers ?? []).map(
-    (retailer: any) => {
-      const entries = (ledger ?? []).filter(
-        (row: any) =>
-          row.retailer_id === retailer.id
-      );
-
-      const debit = entries.reduce(
-        (sum: number, row: any) =>
-          sum + Number(row.debit ?? 0),
-        0
-      );
-
-      const credit = entries.reduce(
-        (sum: number, row: any) =>
-          sum + Number(row.credit ?? 0),
-        0
-      );
-
-      const outstanding =
-        debit - credit;
-
-      return {
-        ...retailer,
-        outstanding,
-        availableCredit: Math.max(
-          0,
-          Number(
-            retailer.credit_limit ?? 0
-          ) - outstanding
-        ),
-      };
-    }
-  );
+  const rows: DirectoryRow[] = (data ?? []).map((r: any) => ({
+    id: r.id,
+    collection: "retailers",
+    primaryName: r.shop_name || "Unnamed Shop",
+    secondaryName: r.owner_name || "",
+    mobile: r.mobile || "",
+    email: r.email || "",
+    location: r.address || r.zone || "",
+    meta: r.gst || "No GST",
+    status: String(r.status || "new").toLowerCase(),
+  }));
 
   return (
-    <div>
-      <h1 className="mb-6 text-3xl font-bold">
-        Retailers
-      </h1>
-
-      <AdminRetailersList
-        retailers={retailersWithBalance}
-        retailerLocations={
-          retailerLocations ?? []
-        }
-      />
-    </div>
+    <AdminDirectoryClient
+      eyebrow="Ecosystem Network"
+      title="Retailers"
+      subtitle="Search, filter, and approve live chicken retailers — no credit clutter."
+      rows={rows}
+      actionable
+      metaColumnLabel="GSTIN"
+      statusOptions={[
+        { key: "all", label: "All Retailers" },
+        { key: "new", label: "Pending" },
+        { key: "approved", label: "Approved" },
+        { key: "blocked", label: "Blocked" },
+      ]}
+    />
   );
 }

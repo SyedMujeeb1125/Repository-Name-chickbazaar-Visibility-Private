@@ -1,72 +1,66 @@
 export const dynamic = "force-dynamic";
 
-import Link from "next/link";
+import { redirect } from "next/navigation";
+import {
+  AdminDirectoryClient,
+  type DirectoryRow,
+} from "@/components/admin/AdminDirectoryClient";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
-export default async function UsersPage() {
-  const {
-    data: users,
-    error,
-  } = await supabase
-    .from("users")
-    .select("*")
-    .order("created_at", {
-      ascending: false,
-    });
-
-  if (error) {
-    console.error("[USERS]", error);
+export default async function AdminUsersPage() {
+  if (!(await isAdminAuthenticated())) {
+    redirect("/admin/login");
   }
 
+  const [{ data: crmData }, { data: staffData }] = await Promise.all([
+    supabase
+      .from("crm_accounts")
+      .select("id, role, business_name, owner_name, email, mobile, city, location, vehicle_number, status")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("users")
+      .select("id, name, email, mobile, role, active")
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const crmRows: DirectoryRow[] = (crmData ?? []).map((acc: any) => ({
+    id: `crm_${acc.id}`,
+    collection: "crmAccounts",
+    primaryName: acc.business_name || acc.owner_name,
+    secondaryName: acc.owner_name || "",
+    mobile: acc.mobile || "",
+    email: acc.email || "",
+    location: [acc.location, acc.city].filter(Boolean).join(", "),
+    meta: `${String(acc.role).replace("_", " ").toUpperCase()}${acc.vehicle_number ? ` · ${acc.vehicle_number}` : ""}`,
+    status: String(acc.status || "active").toLowerCase(),
+  }));
+
+  const staffRows: DirectoryRow[] = (staffData ?? []).map((u: any) => ({
+    id: `usr_${u.id}`,
+    collection: "users",
+    primaryName: u.name || "Team Member",
+    secondaryName: "Internal Team",
+    mobile: u.mobile || "",
+    email: u.email || "",
+    location: "ChickBazaar",
+    meta: String(u.role || "staff").toUpperCase(),
+    status: u.active === false ? "suspended" : "active",
+  }));
+
   return (
-    <div>
-      <h1 className="mb-6 text-3xl font-bold">
-        User Management
-      </h1>
-
-      <Link
-        href="/admin/users/add"
-        className="mb-4 inline-block rounded bg-green-600 px-4 py-2 text-white"
-      >
-        Add User
-      </Link>
-
-      <div className="space-y-4">
-        {(users ?? []).length === 0 ? (
-          <div className="rounded-lg border bg-white p-5">
-            No users found.
-          </div>
-        ) : (
-          (users ?? []).map((user: any) => (
-            <div
-              key={user.id}
-              className="rounded-lg border bg-white p-5"
-            >
-              <h3 className="font-bold">
-                {user.name}
-              </h3>
-
-              <p>{user.email}</p>
-
-              <p>{user.mobile}</p>
-
-              <p>
-                Role:{" "}
-                <strong>
-                  {user.role}
-                </strong>
-              </p>
-
-              <p>
-                Status:{" "}
-                {user.active
-                  ? "Active"
-                  : "Inactive"}
-              </p>
-            </div>
-          ))
-        )}
-      </div>
-    </div>
+    <AdminDirectoryClient
+      eyebrow="Access & Directory"
+      title="Users & CRM Accounts"
+      subtitle="Unified searchable directory of all registered CRM accounts and internal staff."
+      rows={[...crmRows, ...staffRows]}
+      metaColumnLabel="Role / Vehicle"
+      statusOptions={[
+        { key: "all", label: "All Users" },
+        { key: "active", label: "Active" },
+        { key: "pending", label: "Pending" },
+        { key: "suspended", label: "Suspended" },
+      ]}
+    />
   );
 }

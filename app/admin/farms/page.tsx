@@ -1,33 +1,51 @@
+export const dynamic = "force-dynamic";
+
+import { redirect } from "next/navigation";
+import {
+  AdminDirectoryClient,
+  type DirectoryRow,
+} from "@/components/admin/AdminDirectoryClient";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
-import { AdminFarmsList } from "@/components/admin-farms-list";
 
-export default async function FarmsPage() {
-  const {
-    data: farms,
-    error,
-  } = await supabase
-    .from("farm_partners")
-    .select("*")
-    .order("created_at", {
-      ascending: false,
-    });
-
-  if (error) {
-    console.error(
-      "[ADMIN_FARMS]",
-      error
-    );
+export default async function AdminFarmsPage() {
+  if (!(await isAdminAuthenticated())) {
+    redirect("/admin/login");
   }
 
-  return (
-    <div>
-      <h1 className="mb-6 text-3xl font-bold">
-        Farm Partners
-      </h1>
+  const { data } = await supabase
+    .from("farm_partners")
+    .select("*")
+    .order("created_at", { ascending: false });
 
-      <AdminFarmsList
-        farms={farms ?? []}
-      />
-    </div>
+  const rows: DirectoryRow[] = (data ?? []).map((f: any) => ({
+    id: f.id,
+    collection: "farmPartners",
+    primaryName: f.farm_name || f.location || "Unnamed Farm",
+    secondaryName: f.contact_person || "",
+    mobile: f.mobile || "",
+    email: f.email || "",
+    location: f.location || "",
+    meta: f.daily_capacity
+      ? `${Number(f.daily_capacity).toLocaleString("en-IN")} birds/day`
+      : "—",
+    status: String(f.status || "new").toLowerCase(),
+  }));
+
+  return (
+    <AdminDirectoryClient
+      eyebrow="Ecosystem Network"
+      title="Farm Partners"
+      subtitle="Search, filter, approve, or manage live chicken farm suppliers."
+      rows={rows}
+      actionable
+      metaColumnLabel="Capacity"
+      statusOptions={[
+        { key: "all", label: "All Farms" },
+        { key: "new", label: "Pending" },
+        { key: "approved", label: "Approved" },
+        { key: "blocked", label: "Blocked" },
+      ]}
+    />
   );
 }
