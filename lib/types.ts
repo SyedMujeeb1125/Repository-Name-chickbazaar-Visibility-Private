@@ -43,6 +43,7 @@ export type OrderStatus =
   | "vehicle_assigned"
   | "out_for_delivery"
   | "delivered"
+  | "completed"
   | "cancelled";
 
 export type PartnerStatus =
