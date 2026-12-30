@@ -18,7 +18,6 @@ export function FarmDashboardClient({ session }: { session?: CrmSessionPayload }
   const [city, setCity] = useState(session?.city ?? "Bengaluru");
   const [totalWeightKg, setTotalWeightKg] = useState("5000");
   const [indicativeRatePerKg, setIndicativeRatePerKg] = useState("");
-  const [avgBirdWeightKg, setAvgBirdWeightKg] = useState("2.2");
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -52,7 +51,6 @@ export function FarmDashboardClient({ session }: { session?: CrmSessionPayload }
           city,
           totalWeightKg: Number(totalWeightKg),
           indicativeRatePerKg: indicativeRatePerKg ? Number(indicativeRatePerKg) : undefined,
-          avgBirdWeightKg: avgBirdWeightKg ? Number(avgBirdWeightKg) : undefined,
         }),
       });
       const data = await res.json();
@@ -175,7 +173,7 @@ export function FarmDashboardClient({ session }: { session?: CrmSessionPayload }
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="text-xs font-bold uppercase tracking-wide text-slate-600">
                 Total Weight (kg) *
@@ -188,19 +186,6 @@ export function FarmDashboardClient({ session }: { session?: CrmSessionPayload }
                 value={totalWeightKg}
                 onChange={(e) => setTotalWeightKg(e.target.value)}
                 className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm font-bold outline-none focus:border-orange"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wide text-slate-600">
-                Avg Bird Wt (kg)
-              </label>
-              <input
-                type="number"
-                min={0.5}
-                step="0.1"
-                value={avgBirdWeightKg}
-                onChange={(e) => setAvgBirdWeightKg(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-orange"
               />
             </div>
             <div>

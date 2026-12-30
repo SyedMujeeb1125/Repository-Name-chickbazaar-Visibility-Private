@@ -78,7 +78,7 @@ const flowSteps = [
     step: "02",
     title: "Retailers Update Daily Demand",
     detail:
-      "Chicken shops and retailers update their daily live bird requirement in one click. Every open requirement is listed cleanly inside the portal.",
+      "Chicken shops and retailers update their daily live chicken (kg) requirement in one click. Every open requirement is listed cleanly inside the portal.",
   },
   {
     step: "03",

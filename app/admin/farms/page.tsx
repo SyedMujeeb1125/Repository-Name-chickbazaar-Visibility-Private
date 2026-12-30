@@ -27,7 +27,7 @@ export default async function AdminFarmsPage() {
     email: f.email || "",
     location: f.location || "",
     meta: f.daily_capacity
-      ? `${Number(f.daily_capacity).toLocaleString("en-IN")} birds/day`
+      ? `${Number(f.daily_capacity).toLocaleString("en-IN")} kg/day`
       : "—",
     status: String(f.status || "new").toLowerCase(),
   }));
