@@ -1,4 +1,9 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth";
+import {
+  getLoggedInRetailerMobile,
+  getMobileAuthenticatedRetailer,
+} from "@/lib/retailer";
 import { readDb } from "@/lib/storage";
 
 export async function GET(
@@ -9,6 +14,18 @@ export async function GET(
     }>;
   }
 ) {
+  const admin = await isAdminAuthenticated();
+  const retailerMobile =
+    getMobileAuthenticatedRetailer(request) ||
+    (await getLoggedInRetailerMobile());
+
+  if (!admin && !retailerMobile) {
+    return NextResponse.json(
+      { message: "Unauthorized." },
+      { status: 401 }
+    );
+  }
+
   const { id } =
     await context.params;
 
@@ -29,7 +46,18 @@ export async function GET(
     );
   }
 
-  return NextResponse.json(
-    order
-  );
+  if (!admin && order.mobile !== retailerMobile) {
+    return NextResponse.json(
+      { message: "Forbidden." },
+      { status: 403 }
+    );
+  }
+
+  // Enforce architecture boundary: never expose farm identity to retailers.
+  if (!admin) {
+    const { assignedFarm: _assignedFarm, ...retailerSafeOrder } = order;
+    return NextResponse.json(retailerSafeOrder);
+  }
+
+  return NextResponse.json(order);
 }

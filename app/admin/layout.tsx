@@ -19,6 +19,13 @@ export default function AdminLayout({
             </Link>
 
             <Link
+              href="/admin/marketplace"
+              className="block rounded p-3 font-semibold text-orange-300 hover:bg-white/10"
+            >
+              Marketplace Control Tower
+            </Link>
+
+            <Link
   href="/admin/planning"
   className="block rounded p-3 hover:bg-white/10"
 >
@@ -130,8 +137,18 @@ export default function AdminLayout({
   Invoices
 </Link>
 
-<Link href="/admin/driver-assignment">
+<Link
+  href="/admin/driver-assignment"
+  className="block rounded p-3 hover:bg-white/10"
+>
   Driver Assignment
+</Link>
+
+<Link
+  href="/admin/ecosystem"
+  className="block rounded p-3 hover:bg-white/10"
+>
+  Ecosystem Hub
 </Link>
           </nav>
         </aside>

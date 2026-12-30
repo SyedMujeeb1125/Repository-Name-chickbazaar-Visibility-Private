@@ -1,53 +1,273 @@
 import { NextResponse } from "next/server";
+import { getAuthenticatedDriverId } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import { calculateOrderFinancials } from "@/lib/order-financials";
 
 export async function POST(
   request: Request
 ) {
   console.log("===== DRIVER DELIVER API STARTED =====");
 
-  const formData: any =
-    await request.formData();
+  const driverId = await getAuthenticatedDriverId();
+
+  if (!driverId) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Driver authentication required.",
+      },
+      {
+        status: 401,
+      }
+    );
+  }
+
+  const { data: driver, error: driverError } =
+    await supabase
+      .from("users")
+      .select("id, name, mobile, role, active")
+      .eq("id", driverId)
+      .eq("role", "delivery")
+      .eq("active", true)
+      .maybeSingle();
+
+  if (driverError) {
+    console.error(
+      "[DRIVER_DELIVER][DRIVER_LOOKUP]",
+      driverError
+    );
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Unable to verify driver account.",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
+
+  if (!driver) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Driver account unavailable.",
+      },
+      {
+        status: 403,
+      }
+    );
+  }
+
+  const contentType =
+    request.headers.get("content-type") || "";
+
+  let formData: FormData | null = null;
+  let jsonBody: Record<string, unknown> = {};
+
+  try {
+    if (
+      contentType
+        .toLowerCase()
+        .startsWith("multipart/form-data")
+    ) {
+      formData = await request.formData();
+    } else if (
+      contentType
+        .toLowerCase()
+        .includes("application/json")
+    ) {
+      const parsed = await request.json();
+
+      if (
+        parsed &&
+        typeof parsed === "object" &&
+        !Array.isArray(parsed)
+      ) {
+        jsonBody =
+          parsed as Record<string, unknown>;
+      }
+    } else {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Unsupported delivery request format.",
+        },
+        {
+          status: 415,
+        }
+      );
+    }
+  } catch (error) {
+    console.error(
+      "[DRIVER_DELIVER][BODY_PARSE]",
+      error
+    );
+
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          "Unable to read delivery request.",
+      },
+      {
+        status: 400,
+      }
+    );
+  }
+
+  const getField = (
+    name: string
+  ): unknown =>
+    formData
+      ? formData.get(name)
+      : jsonBody[name];
 
   const orderId = String(
-    formData.get("orderId") || ""
-  );
+    getField("orderId") || ""
+  ).trim();
+
+  if (!orderId) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Order ID is required.",
+      },
+      {
+        status: 400,
+      }
+    );
+  }
+
+  const { data: order, error: orderError } =
+    await supabase
+      .from("orders")
+      .select("*")
+      .eq("id", orderId)
+      .eq("assigned_driver", driver.name)
+      .single();
+
+  if (orderError || !order) {
+    console.warn(
+      "[DRIVER_DELIVER][ORDER_ACCESS_DENIED]",
+      {
+        driverId: driver.id,
+        orderId,
+      }
+    );
+
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          "This order is not assigned to your driver account.",
+      },
+      {
+        status: 403,
+      }
+    );
+  }
+
+  const deliveryStatus = String(
+    order.status || ""
+  ).trim().toLowerCase();
+
+  const allowedDeliveryStatuses = [
+    "out_for_delivery",
+  ];
+
+  if (!allowedDeliveryStatuses.includes(deliveryStatus)) {
+    console.warn(
+      "[DRIVER_DELIVER][INVALID_STATUS]",
+      {
+        driverId: driver.id,
+        orderId,
+        status: order.status,
+      }
+    );
+
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          "This order is not ready for delivery completion.",
+        status: order.status,
+      },
+      {
+        status: 409,
+      }
+    );
+  }
 
   const actualWeight = Number(
-    formData.get("actualWeight") || 0
+    getField("actualWeight") || 0
   );
 
+  if (
+    !Number.isFinite(actualWeight) ||
+    actualWeight <= 0
+  ) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Enter a valid actual delivery weight.",
+      },
+      {
+        status: 400,
+      }
+    );
+  }
+
   const deliveryNotes = String(
-    formData.get("deliveryNotes") || ""
+    getField("deliveryNotes") || ""
   );
 
   const cashReceived = Number(
-    formData.get("cashReceived") || 0
+    getField("cashReceived") || 0
   );
 
   const upiReceived = Number(
-    formData.get("upiReceived") || 0
+    getField("upiReceived") || 0
   );
 
   const paymentMode = String(
-    formData.get("paymentMode") || ""
+    getField("paymentMode") || ""
   );
 
   const upiTransactionId = String(
-    formData.get("upiTransactionId") || ""
+    getField("upiTransactionId") || ""
   );
+
+  if (
+    !Number.isFinite(cashReceived) ||
+    cashReceived < 0 ||
+    !Number.isFinite(upiReceived) ||
+    upiReceived < 0
+  ) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Invalid payment amount.",
+      },
+      {
+        status: 400,
+      }
+    );
+  }
 
   const podPhoto =
-    formData.get("podPhoto") as File | null;
+    formData?.get("podPhoto") as File | null;
 
-  console.log("POD PHOTO:", podPhoto);
   console.log(
-    "POD SIZE:",
-    podPhoto?.size
-  );
-  console.log(
-    "POD NAME:",
-    podPhoto?.name
+    "[DRIVER_DELIVER]",
+    {
+      driverId: driver.id,
+      orderId,
+      podSize: podPhoto?.size ?? 0,
+      podName: podPhoto?.name ?? "",
+    }
   );
 
   let podPhotoUrl = "";
@@ -56,10 +276,38 @@ export async function POST(
     podPhoto &&
     podPhoto.size > 0
   ) {
+    const MAX_POD_BYTES = 10 * 1024 * 1024;
+    const allowedMimeTypes = new Set([
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/webp",
+    ]);
+
+    if (podPhoto.size > MAX_POD_BYTES) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Proof of delivery image must be 10 MB or smaller.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (podPhoto.type && !allowedMimeTypes.has(podPhoto.type.toLowerCase())) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Proof of delivery must be a JPEG, PNG, or WebP image.",
+        },
+        { status: 400 }
+      );
+    }
+
     const fileExt =
       podPhoto.name
         .split(".")
-        .pop();
+        .pop() || "jpg";
 
     const fileName =
       `${orderId}-${Date.now()}.${fileExt}`;
@@ -67,7 +315,7 @@ export async function POST(
     const arrayBuffer =
       await podPhoto.arrayBuffer();
 
-    const { error } =
+    const { error: uploadError } =
       await supabase.storage
         .from("pod")
         .upload(
@@ -75,122 +323,152 @@ export async function POST(
           Buffer.from(arrayBuffer),
           {
             contentType:
-              podPhoto.type,
+              podPhoto.type || "image/jpeg",
             upsert: true,
           }
         );
 
-    if (!error) {
-      const { data } =
-        supabase.storage
-          .from("pod")
-          .getPublicUrl(fileName);
+    if (uploadError) {
+      console.error(
+        "[DRIVER_DELIVER][POD_UPLOAD]",
+        uploadError
+      );
 
-      podPhotoUrl =
-        data.publicUrl;
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Unable to upload proof of delivery.",
+        },
+        {
+          status: 500,
+        }
+      );
     }
-  }
 
-  const { data: order } =
-    await supabase
-      .from("orders")
-      .select("*")
-      .eq("id", orderId)
-      .single();
+    const { data } =
+      supabase.storage
+        .from("pod")
+        .getPublicUrl(fileName);
 
-  if (!order) {
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Order not found",
-      },
-      {
-        status: 404,
-      }
-    );
+    podPhotoUrl =
+      data.publicUrl;
   }
 
   const rate =
     Number(order.rate_per_kg ?? 0);
 
-  const advance =
-    Number(order.advance_amount ?? 500);
-
-  const finalBill =
-    actualWeight * rate;
-
-  const totalPaid =
-    advance +
-    cashReceived +
-    upiReceived;
-
-  const balanceDue =
-    Math.max(
-      finalBill - totalPaid,
+  const advanceRequired =
+    Number(
+      order.advance_required ??
+      order.advance_amount ??
       0
     );
 
-  const paymentStatus =
-    balanceDue > 0
-      ? "payment_pending"
-      : "paid";
+  const advancePaymentStatus =
+    String(
+      order.advance_payment_status ?? ""
+    ).toLowerCase();
 
-  // Delivery is complete regardless of payment.
-  // Payment status indicates whether money is still due.
-  const orderStatus = "delivered";
+  const advancePaid =
+    advancePaymentStatus === "paid"
+      ? Number(
+          order.advance_amount ??
+          advanceRequired
+        )
+      : 0;
 
-  const { error } =
+  const financials =
+    calculateOrderFinancials({
+      requestedWeight:
+        Number(
+          order.requested_weight ?? 0
+        ),
+      actualWeight,
+      ratePerKg: rate,
+      advanceRequired,
+      advancePaid,
+      cashReceived,
+      upiReceived,
+    });
+
+  const finalBill =
+    financials.finalAmount ?? 0;
+
+  const deliveredAt =
+    new Date().toISOString();
+
+  const { data: updatedOrder, error: updateError } =
     await supabase
       .from("orders")
       .update({
-        status: orderStatus,
+        status: "delivered",
 
-        actual_weight: actualWeight,
+        actual_weight:
+          actualWeight,
 
-        final_bill_amount: finalBill,
+        final_amount:
+          finalBill,
 
-        cash_received: cashReceived,
+        final_bill_amount:
+          finalBill,
 
-        upi_received: upiReceived,
+        cash_received:
+          financials.cashReceived,
 
-        total_paid: totalPaid,
+        upi_received:
+          financials.upiReceived,
 
-        balance_due: balanceDue,
+        total_paid:
+          financials.totalPaid,
 
-        payment_status: paymentStatus,
+        balance_due:
+          financials.balanceDue,
 
-        payment_mode: paymentMode,
+        payment_status:
+          financials.paymentStatus,
+
+        payment_mode:
+          paymentMode,
 
         upi_transaction_id:
           upiTransactionId,
 
         payment_collected_by:
-          "Driver",
+          driver.name,
 
         payment_collected_at:
-          new Date().toISOString(),
+          deliveredAt,
 
         delivery_notes:
           deliveryNotes,
 
         delivered_at:
-          new Date().toISOString(),
+          deliveredAt,
 
         pod_photo_url:
           podPhotoUrl,
 
         pod_uploaded_at:
-          new Date().toISOString(),
+          podPhotoUrl
+            ? deliveredAt
+            : null,
       })
-      .eq("id", orderId);
+      .eq("id", orderId)
+      .eq("assigned_driver", driver.name)
+      .select("id, order_number, status, assigned_driver")
+      .maybeSingle();
 
-  if (error) {
-    console.error(error);
+  if (updateError) {
+    console.error(
+      "[DRIVER_DELIVER][UPDATE]",
+      updateError
+    );
 
     return NextResponse.json(
       {
         success: false,
-        message: error.message,
+        message: updateError.message,
       },
       {
         status: 500,
@@ -198,8 +476,33 @@ export async function POST(
     );
   }
 
+  if (!updatedOrder) {
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          "Delivery could not be completed because the order assignment changed.",
+      },
+      {
+        status: 409,
+      }
+    );
+  }
+
+  // Record delivery in order status history (non-blocking if table insert fails).
+  await supabase
+    .from("order_status_history")
+    .insert({
+      order_id: orderId,
+      status: "delivered",
+      remarks: `Delivered by ${driver.name}. Actual weight: ${actualWeight} kg.`,
+    })
+    .then(() => undefined, () => undefined);
+
   return NextResponse.redirect(
     new URL("/driver", request.url),
     303
   );
 }
+
+

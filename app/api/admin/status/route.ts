@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
+import { canTransitionOrderStatus } from "@/lib/order-state-machine";
 import {
   updateRecordStatus,
   addLedgerEntry,
@@ -29,6 +30,7 @@ const statuses = [
   "vehicle_assigned",
   "out_for_delivery",
   "delivered",
+  "completed",
   "cancelled",
   "approved",
   "blocked",
@@ -66,11 +68,62 @@ export async function POST(request: Request) {
     );
   }
 
-  const ok = await updateRecordStatus(
-    collection,
-    id,
-    status
-  );
+    const { data: currentOrder, error: currentOrderError } =
+      collection === "orders"
+        ? await readDb().then((db) => ({
+            data: db.orders.find((order: any) => order.id === id),
+            error: null,
+          }))
+        : { data: null, error: null };
+
+    if (currentOrderError) {
+      return NextResponse.json(
+        { message: "Failed to read current order status." },
+        { status: 500 }
+      );
+    }
+
+    if (collection === "orders") {
+      const currentStatus = String(currentOrder?.status ?? "").toLowerCase();
+
+      if (
+        currentStatus === "delivered" &&
+        status === "completed"
+      ) {
+        const actualWeight = Number(
+          currentOrder?.actualWeight ?? 0
+        );
+
+        const finalAmount = Number(
+          currentOrder?.finalAmount ?? 0
+        );
+
+        if (actualWeight <= 0 || finalAmount <= 0) {
+          return NextResponse.json(
+            {
+              message:
+                "Order cannot be completed before delivery settlement is recorded.",
+            },
+            { status: 409 }
+          );
+        }
+      }
+
+      if (!canTransitionOrderStatus(currentStatus, status)) {
+        return NextResponse.json(
+          {
+            message: `Invalid order transition: ${currentStatus || "unknown"} -> ${status}.`,
+          },
+          { status: 409 }
+        );
+      }
+    }
+
+    const ok = await updateRecordStatus(
+      collection,
+      id,
+      status
+    );
 
   if (!ok) {
     return NextResponse.json(

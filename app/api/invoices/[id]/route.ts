@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth";
+import {
+  getLoggedInRetailerMobile,
+  getMobileAuthenticatedRetailer,
+} from "@/lib/retailer";
 import { getInvoices } from "@/lib/storage";
+import { supabase } from "@/lib/supabase";
 
 export async function GET(
   request: Request,
@@ -7,6 +13,18 @@ export async function GET(
     params: Promise<{ id: string }>
   }
 ) {
+  const admin = await isAdminAuthenticated();
+  const retailerMobile =
+    getMobileAuthenticatedRetailer(request) ||
+    (await getLoggedInRetailerMobile());
+
+  if (!admin && !retailerMobile) {
+    return NextResponse.json(
+      { message: "Unauthorized." },
+      { status: 401 }
+    );
+  }
+
   const { id } = await params;
 
   const invoices = await getInvoices();
@@ -20,6 +38,25 @@ export async function GET(
       { message: "Invoice not found" },
       { status: 404 }
     );
+  }
+
+  if (!admin) {
+    const { data: retailer } = await supabase
+      .from("retailers")
+      .select("id")
+      .eq("mobile", retailerMobile!)
+      .maybeSingle();
+
+    const ownsById = retailer?.id && invoice.retailer_id === retailer.id;
+    const ownsByMobile =
+      invoice.retailer_mobile && invoice.retailer_mobile === retailerMobile;
+
+    if (!ownsById && !ownsByMobile) {
+      return NextResponse.json(
+        { message: "Forbidden." },
+        { status: 403 }
+      );
+    }
   }
 
   const content = `

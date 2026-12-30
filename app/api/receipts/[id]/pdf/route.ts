@@ -1,4 +1,9 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
+import { isAdminAuthenticated } from "@/lib/auth";
+import {
+  getLoggedInRetailerMobile,
+  getMobileAuthenticatedRetailer,
+} from "@/lib/retailer";
 import { supabase } from "@/lib/supabase";
 
 export async function GET(
@@ -11,6 +16,15 @@ export async function GET(
     }>;
   }
 ) {
+  const admin = await isAdminAuthenticated();
+  const retailerMobile =
+    getMobileAuthenticatedRetailer(request) ||
+    (await getLoggedInRetailerMobile());
+
+  if (!admin && !retailerMobile) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
   const { id } = await params;
 
   const { data: payment } =
@@ -27,6 +41,18 @@ export async function GET(
         status: 404,
       }
     );
+  }
+
+  if (!admin) {
+    const { data: owner } = await supabase
+      .from("retailers")
+      .select("id")
+      .eq("mobile", retailerMobile!)
+      .maybeSingle();
+
+    if (!owner || owner.id !== payment.retailer_id) {
+      return new Response("Forbidden", { status: 403 });
+    }
   }
 
   const { data: retailer } =

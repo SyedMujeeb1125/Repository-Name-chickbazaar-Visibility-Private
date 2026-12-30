@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-
+import { isAdminAuthenticated } from "@/lib/auth";
 import { executePlanningRun } from "@/lib/planning/execution-engine";
 
 import { supabase } from "@/lib/supabase";
@@ -14,6 +14,13 @@ export async function POST(
   request: Request,
   { params }: Props
 ) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized." },
+      { status: 401 }
+    );
+  }
+
   try {
     const { id } =
       await params;

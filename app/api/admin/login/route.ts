@@ -1,3 +1,4 @@
+﻿import crypto from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
@@ -5,9 +6,37 @@ import {
   adminCookieOptions,
   createSignedToken,
 } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+
+function safeEqualString(left: string, right: string): boolean {
+  const leftHash = crypto.createHash("sha256").update(left).digest();
+  const rightHash = crypto.createHash("sha256").update(right).digest();
+  return crypto.timingSafeEqual(leftHash, rightHash);
+}
 
 export async function POST(request: Request) {
   try {
+    const clientKey =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      "unknown";
+
+    const limit = await checkRateLimit({
+      key: clientKey,
+      action: "admin_login",
+      maxRequests: 10,
+      windowMinutes: 15,
+    });
+
+    if (!limit.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Too many login attempts. Please try again later.",
+        },
+        { status: 429 }
+      );
+    }
+
     const formData = await request.formData();
 
     const email = String(
@@ -33,19 +62,26 @@ export async function POST(request: Request) {
       );
     }
 
-    const adminEmail = (
-      process.env.ADMIN_EMAIL ??
-      "info@chickbazaar.com"
-    ).toLowerCase();
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD;
 
-    const adminPassword =
-      process.env.ADMIN_PASSWORD ??
-      "Honey@#_112513";
+    if (!adminEmail || !adminPassword) {
+      console.error(
+        "[ADMIN_LOGIN] ADMIN_EMAIL or ADMIN_PASSWORD environment variable is not configured."
+      );
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Admin authentication is not configured.",
+        },
+        { status: 503 }
+      );
+    }
 
-    if (
-      email !== adminEmail ||
-      password !== adminPassword
-    ) {
+    const emailMatches = safeEqualString(email, adminEmail);
+    const passwordMatches = safeEqualString(password, adminPassword);
+
+    if (!emailMatches || !passwordMatches) {
       console.error(
         "[ADMIN_LOGIN] Invalid login attempt",
         {
@@ -71,6 +107,8 @@ export async function POST(request: Request) {
     cookieStore.set(
       adminCookieName,
       createSignedToken(
+        "admin",
+        undefined,
         "admin"
       ),
       adminCookieOptions()

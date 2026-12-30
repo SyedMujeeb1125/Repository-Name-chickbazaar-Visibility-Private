@@ -130,9 +130,11 @@ export async function POST(request: Request) {
       )
       .digest("hex");
 
+    const expectedBuf = Buffer.from(expectedSignature, "utf8");
+    const actualBuf = Buffer.from(String(razorpay_signature), "utf8");
     const verified =
-      expectedSignature ===
-      razorpay_signature;
+      expectedBuf.length === actualBuf.length &&
+      crypto.timingSafeEqual(expectedBuf, actualBuf);
 
     if (verified && orderId) {
       await updateOrderDetails(orderId, {

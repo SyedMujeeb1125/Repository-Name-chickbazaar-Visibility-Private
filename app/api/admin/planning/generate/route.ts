@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { buildOperationsPipeline } from "@/lib/operations/pipeline";
 import { savePlanningRun } from "@/lib/planning/planning-runs";
 
 export async function POST() {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized." },
+      { status: 401 }
+    );
+  }
+
   try {
     const pipeline =
       await buildOperationsPipeline();

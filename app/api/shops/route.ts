@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import {
+  getLoggedInRetailerMobile,
+  getMobileAuthenticatedRetailer,
+} from "@/lib/retailer";
+import {
   addRetailerLocation,
   createId
 } from "@/lib/storage";
@@ -7,23 +11,36 @@ import {
 export async function POST(
   request: Request
 ) {
+  const authenticatedMobile =
+    getMobileAuthenticatedRetailer(request) ||
+    (await getLoggedInRetailerMobile());
+
+  if (!authenticatedMobile) {
+    return NextResponse.json(
+      { success: false, message: "Authentication required." },
+      { status: 401 }
+    );
+  }
+
   const formData: any =
   await request.formData();
+
+  const shopName = String(formData.get("shopName") || "").trim();
+  const address = String(formData.get("address") || "").trim();
+
+  if (!shopName || !address) {
+    return NextResponse.json(
+      { success: false, message: "Shop name and address are required." },
+      { status: 400 }
+    );
+  }
 
   await addRetailerLocation({
     id: createId("shop"),
 
-    retailerMobile:
-      String(
-        formData.get(
-          "retailerMobile"
-        ) || ""
-      ),
+    retailerMobile: authenticatedMobile,
 
-    shopName:
-      String(
-        formData.get("shopName")
-      ),
+    shopName,
 
     contactPerson:
       String(

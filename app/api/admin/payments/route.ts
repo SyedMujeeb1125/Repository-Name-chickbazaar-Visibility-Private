@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { recordRetailerPayment } from "@/lib/storage";
 
 export async function POST(
   req: Request
 ) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized." },
+      { status: 401 }
+    );
+  }
+
   try {
     const formData: any =
   await req.formData();
